@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+  <meta name="theme-color" content="#2a0002"/>
+  <meta name="description" content="OnlyJattz — Exclusive verified Jatt matrimonial matchmaking platform"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="OnlyJattz"/>
+
+  <!-- Open Graph / Social sharing -->
+  <meta property="og:title" content="OnlyJattz — Verified Jatt Matrimony"/>
+  <meta property="og:description" content="Find your perfect Jatt match. Exclusive. Verified. Premium."/>
+  <meta property="og:type" content="website"/>
+
+  <title>OnlyJattz — Verified Jatt Matrimony</title>
+
+  <!-- Favicon (inline SVG as data URI) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232a0002'/><text y='.9em' font-size='70' x='50%' text-anchor='middle' fill='%23ffe088'>♥</text></svg>"/>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 + ReactDOM (production UMD) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone — transforms JSX in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ── Reset & base ────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Manrope', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: #fcf9f8;
+      overflow-x: hidden;
+    }
+    /* Prevent text inflation on iOS */
+    html { -webkit-text-size-adjust: 100%; }
+    /* Remove ugly tap highlight */
+    * { -webkit-tap-highlight-color: transparent; }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #dac1bf; border-radius: 3px; }
+    /* Buttons reset */
+    button { border: none; background: none; padding: 0; margin: 0;
+             font-family: inherit; cursor: pointer; }
+    /* Input placeholder */
+    input::placeholder { color: #b0a09e; }
+    /* Animations */
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+      to   { transform: translateX(-50%) translateY(0);   opacity: 1; }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0);   }
+      50%       { transform: translateY(-4px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+    /* Root mount */
+    #root { min-height: 100vh; }
+    /* Loading screen */
+    #loading {
+      position: fixed; inset: 0;
+      background: #2a0002;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.4s ease;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    #loading h1 {
+      font-family: 'Playfair Display', serif;
+      color: #ffe088; font-size: 2.2rem; font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    #loading p { color: rgba(255,255,255,0.5); font-size: 0.75rem;
+                  letter-spacing: 0.2em; text-transform: uppercase; }
+    .loader-ring {
+      width: 40px; height: 40px;
+      border: 3px solid rgba(255,224,136,0.2);
+      border-top-color: #ffe088;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-top: 2rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Loading splash shown while React boots -->
+  <div id="loading">
+    <h1>OnlyJattz</h1>
+    <p>Verified Jatt Matrimony</p>
+    <div class="loader-ring"></div>
+  </div>
+
+  <!-- React mounts here -->
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    // ── Pull React hooks from global UMD bundle ─────────────────────
+    const { useState, useRef, useEffect, useCallback } = React;
+
+
+const C = {
+  primary:"#2a0002",primaryContainer:"#4a0e0e",secondary:"#735c00",
+  secondaryFixed:"#ffe088",secondaryFixedDim:"#e9c349",gold:"#B8860B",
+  surface:"#fcf9f8",surfaceContainer:"#f0eded",surfaceContainerLow:"#f6f3f2",
+  surfaceContainerHigh:"#eae7e7",surfaceContainerHighest:"#e5e2e1",
+  onSurface:"#1c1b1b",onSurfaceVariant:"#544341",outline:"#877270",
+  outlineVariant:"#dac1bf",error:"#ba1a1a",tertiaryFixed:"#e8e2d6",
+  success:"#166534",successBg:"#dcfce7",
+};
+const goldGrad="linear-gradient(135deg,#FFE088 0%,#E9C349 50%,#B8860B 100%)";
+const burGrad="linear-gradient(180deg,#4a0e0e 0%,#2a0002 100%)";
+
+const AV={
+  harpreet:"https://lh3.googleusercontent.com/aida-public/AB6AXuCJVUxqSAry5NgDhY0QGr35aQ3QcF3lXorhcf8fMpbc97ZuJzb_sZ1CFN2jdp_PXdUw0Sm48BjD0KlTGk2oKfc1gm4ErIM95_0B7caq38cJOWtX2IkKSJZTWmTmnIqMbCQb5pIRqEUXUi52QMPwg9U9t52BFdY3EoEQEdsfWxPpZR0N7MLhMQjfoSi_pUATT9grmRtvB5J6CZBUxrhkQixxeKga9LGoKCSGFHUs7k4CzwMqJi5xRpAFtrU5WJ77hPTVxiL3P804wU8",
+  amrit:"https://lh3.googleusercontent.com/aida-public/AB6AXuCIpt2fLSUmr6Fv7ppeaBpMgZUckw88UeFhha_7ERv-Z6FJZf_QxwshD4r8HXbEvQEtEuxLlhJ2ptX7k4MI2dSkvLlpNcddz9FAvjGHw8seXluDveJwhHfocgNRP0IBP9wSip3cPsYtIpVk6fFkWXSxmtj4kx-YVywDKoihqKhuQg9QO-8PJl6oq7ZbHNhoO3FtHFWQNTMU1WB54GO350coEh718oD0kHmRBIdTQhidj7vKTAsuVgiwM1uG2-9zkxB4XPpD7qgI1zg",
+  jasleen:"https://lh3.googleusercontent.com/aida-public/AB6AXuBhGq9LPWsAuui5Om72SdQz8DK6BmHdun0pNgf77LWZlX7tSGKqFTezHqRo7skVnIbiAhWs9iW5R-nxDeL8hiedO0J-Il6iKAy4DNx7Znq7BLXZ1c6cY8JXlTH0BMbrjiEx5sVAjD-6dTz387PrSHl0SGlz4iBa58F3L1wLCBX-_MEEDK32JmpX_3mcGLBeb1YG-iEir_dU_Xtdx-t1m9YGhU_urYLXPKwllNWG4IM2qkvW6g-5UYaIQCpRWCx1_akRWOwz7f6Updc",
+  simran:"https://lh3.googleusercontent.com/aida-public/AB6AXuA8appBPznAQv7tqoPsJbB2xK62erd4Ak2b7BTHsX0Fg9F6FLGCNvvDy8S-sf6ZdEl1_-PSYZELhPh2pUZKXj_wyexKMbPuSkmQeBN5uC3vZUxxhzoMFWmMziKPkc2llEoH4CTGXGIBH7yU8_WGnlhq0YaGkw4OeWja5gpFVGyp16RQTBhN7j8O7GqqGqpphQKjtCtEHj8uv_yBL6F9f6PLsclMd-CeHDNGBWW5rQQkB8wff_9VJMr3ryFhB0R-jnl2e840olJGN-hU",
+  preet:"https://lh3.googleusercontent.com/aida-public/AB6AXuCQBeGy65FrUqdDoWXk8Nt6nym__s9DK-eFXmiKlPj9_Du5eOKjHS1x4JdWOCxW8D0pxhyvP-hUIeG0QhcO94PTXil1o7H_mDi-7oBdYgSfLA36bCV6UjX7i_KWcVmiRmc6SvqBpHeYE8dot6aaO2xZM9gwyeqGaeWk0-hHolo5OG54NZT_Tnv3zCt43xAM0Fvsa45JntGQncnHVPalb0ImrGJM4QtpXDOlzHcmnjKv5bqPOWkJZWcHqRTnfzl4B0naY3IPQtH2d74",
+  harman:"https://lh3.googleusercontent.com/aida-public/AB6AXuDBS6VkHfI19bZsufEcYhy1znJ07XNkeKweg57umSGjlx1LoDEHybdfBmFTojUvWW2r1sIhQWFWmJ_ZShxMrp_02yP8r85dS9TD8OBLhWbUOEh2iDnV_4zAXw36pe4tvu0fxLRpe5lP5ILb2H3KE2BJhgpDZqqeXntgWy1SYkITil2698cYmeGtMEUUwps0_6mCzI40ngipno86n7D1ThPiaNTSe9YNpg9QFtLgF9E5w1qV0lkqAsnxe3X1x37NO0f0fQlMyAYpdKk",
+  manager:"https://lh3.googleusercontent.com/aida-public/AB6AXuCOVd55LjHJU4_dF5T621tgYPtZ3sCPRxALeqLWpx2M23MA5HOB2ftiYVXHrL7LVt5t0Gh0I1k9ZR89G02GHHTcSOvqHOxvVlYVxk8D9yKIjqSNts4FRNFMqoECTSM7oVxGXh0sQve0LvxCnlA6Ee91XBx1qBSni_-Sc_NsD9dq49sdC3SunpRGWoo-gnfqc6U0GCLJQluDwy534PQDXBn0ZKt2y9PTUfGxMaJfhd0EDfdQ-0VwEzdP4kK8TJNUHcH-U8cNRRWqhek",
+  hero1:"https://lh3.googleusercontent.com/aida-public/AB6AXuCXvZJQLb9cIK0Q-VLi9QeS6Q9pNzbK3riEeeMppUvwwkQMcbbUMPNI0Q7C3Mq65yAUPdankwJz-LiflVxIoiGTFeokkrMcbqueiWPs9tUmbufa9jeaocmygdt7oQbmR44DTrPwN1TTNHdWIjE-lZSkYKeK_kHvuOLtufXdiTTmhlUUl9QJLxKCcXidJMjp7BYOLkj-aLEGqxev-fFvsvnSg5OyIiO0eqw1l0-vlDiZV2AaT79iwhrbe2UgyhUmM5wgCgsGk8tApps",
+  hero2:"https://lh3.googleusercontent.com/aida-public/AB6AXuClozI3swdipTPLvJLB-7Idlsj52-pFEEwawoWmq3zvbmp2MeSqiTQ3_GMRqtoXtfLPUmh2KK6TqVJ0yglgFLfLov_3UIeycdjAFfdE5AV8CD4PJb5P1zcWw3GVST9lVLyCYBl5j6jUGtApi7bDdKX5-34IoLY2mAM8wvWXzHt8Ogp04Jv7A6UGZPXHxM8sDXpsiQMLPaRIrZGvliEtLP-fU8PL_tR05-aTEFEx05SRrI_uMoocgGiMoCa5en25pNSqHorCPk1kZpk",
+  user:"https://lh3.googleusercontent.com/aida-public/AB6AXuCpn_3ZJNtT-4lMAueLlP1P4wCbianA2NazrrQLM5Kuhq10peuvN5Rw-yp0J5KqkliQeQqulz7vwCNx3CQedYkPp6XgLxJrtB3tbDUb-zBG03uMF3qx77W9xRw_qptLtQlt7irceSQv4VHDhoeZV2kQ8fDihzQjMiKQHNMXG5I9RFJrIYQYeSYljKzpbpGlZZVWiN4Kdrzh2vVi1Hvsyo1vjLCkdktTQcTdvSdMPTUusy_JQGQ93kc0SvGo2s_VjtChgOabNzcdZgg",
+};
+
+const PROFILES=[
+  {id:1,name:"Amrit Kaur",age:26,job:"MDS Oral Surgery",loc:"Chandigarh",match:94,clan:"Sandhu",tags:["Vegetarian","Travel","Non-Smoker"],img:AV.amrit,verified:true,height:"5'4\"",edu:"MDS Dentistry",religion:"Sikh",hometown:"Amritsar, Punjab",employer:"PGIMER",family:"Nuclear",income:"₹12-15 LPA",bio:"A dedicated dental surgeon who loves travel and cooking. Looking for someone who values both family and professional growth."},
+  {id:2,name:"Jasleen Gill",age:27,job:"Software Engineer",loc:"Toronto",match:88,clan:"Gill",tags:["Non-Smoker","MBA","Fitness"],img:AV.jasleen,verified:true,height:"5'6\"",edu:"B.Tech + MBA",religion:"Sikh",hometown:"Jalandhar",employer:"Shopify",family:"Joint",income:"CAD 95K",bio:"Software engineer at a top Canadian tech firm. I believe in maintaining cultural roots while embracing the modern world."},
+  {id:3,name:"Simran Dhillon",age:25,job:"CA Professional",loc:"Delhi",match:82,clan:"Dhillon",tags:["Traditional","Fitness","Foodie"],img:AV.simran,verified:true,height:"5'3\"",edu:"CA Final",religion:"Sikh",hometown:"Patiala",employer:"Deloitte",family:"Joint",income:"₹18-22 LPA",bio:"Chartered accountant passionate about finance and food. Traditional at heart but love exploring new cultures."},
+  {id:4,name:"Preet Brar",age:28,job:"Dentist",loc:"Vancouver",match:79,clan:"Brar",tags:["Non-Smoker","Foodie","Social"],img:AV.preet,verified:false,height:"5'5\"",edu:"DMD UBC",religion:"Sikh",hometown:"Moga",employer:"Private Practice",family:"Nuclear",income:"CAD 130K",bio:"Vancouver-based dentist who loves hiking the Rockies on weekends. Looking for a kind, ambitious partner."},
+  {id:5,name:"Harpreet Kaur",age:26,job:"Registered Nurse",loc:"Brampton, ON",match:91,clan:"Sandhu",tags:["Vegetarian","Non-Smoker","Fitness"],img:AV.harpreet,verified:true,height:"5'5\"",edu:"BSc Nursing",religion:"Sikh",hometown:"Ludhiana",employer:"William Osler",family:"Joint",income:"CAD 75K",bio:"Passionate nurse dedicated to patient care. Family comes first — looking for a grounded, caring partner to build a life with."},
+  {id:6,name:"Harman Sandhu",age:29,job:"Business Owner",loc:"Surrey BC",match:76,clan:"Sandhu",tags:["Traveller","Fitness","Entrepreneur"],img:AV.harman,verified:true,height:"5'8\"",edu:"BBA",religion:"Sikh",hometown:"Phagwara",employer:"Self-Employed",family:"Joint",income:"CAD 200K+",bio:"Entrepreneur running multiple businesses in Surrey. Love travelling, meeting people, and giving back to the community."},
+];
+const CHATS=[
+  {id:1,name:"Harpreet Kaur",img:AV.harpreet,lastMsg:"Looking forward to knowing you 😉",time:"10:34 AM",unread:1,online:true},
+  {id:2,name:"Amrit Kaur",img:AV.amrit,lastMsg:"Thank you for your interest!",time:"Yesterday",unread:0,online:false},
+  {id:3,name:"Jasleen Gill",img:AV.jasleen,lastMsg:"Sure, feel free to reach out!",time:"Mon",unread:0,online:true},
+];
+const NOTIFS=[
+  {id:1,icon:"favorite",color:"#e11d48",bg:"#ffe4e6",text:"Harpreet Kaur expressed interest in your profile",time:"2 min ago",unread:true},
+  {id:2,icon:"visibility",color:"#0284c7",bg:"#e0f2fe",text:"Your profile was viewed by 3 new members",time:"15 min ago",unread:true},
+  {id:3,icon:"chat_bubble",color:"#16a34a",bg:"#dcfce7",text:"New message from Amrit Kaur",time:"1 hour ago",unread:true},
+  {id:4,icon:"workspace_premium",color:"#B8860B",bg:"#fef9c3",text:"Gold membership renews in 7 days",time:"2 hours ago",unread:false},
+  {id:5,icon:"verified",color:"#735c00",bg:"#fef3c7",text:"Jasleen Gill's profile has been verified",time:"Yesterday",unread:false},
+  {id:6,icon:"stars",color:"#7c3aed",bg:"#ede9fe",text:"5 new recommendations for you",time:"2 days ago",unread:false},
+];
+
+// ── Primitives ────────────────────────────────────────────────────────
+function useIsMobile(){
+  const[m,setM]=useState(()=>window.innerWidth<768);
+  useEffect(()=>{const h=()=>setM(window.innerWidth<768);window.addEventListener("resize",h);return()=>window.removeEventListener("resize",h);},[]);
+  return m;
+}
+const Icon=({name,size=24,fill=0,color})=>(
+  <span className="material-symbols-outlined select-none" style={{fontSize:size,fontVariationSettings:`'FILL' ${fill}`,color:color||"inherit",lineHeight:1}}>{name}</span>
+);
+const Btn=({children,onClick,style,className=""})=>(
+  <button onClick={onClick} style={style} className={`transition-all active:scale-95 cursor-pointer ${className}`}>{children}</button>
+);
+const GoldBadge=({text})=>(
+  <span style={{background:goldGrad,color:C.primary,borderRadius:999,padding:"3px 10px",fontSize:11,fontWeight:700}}>{text}</span>
+);
+const VBadge=()=>(
+  <span style={{background:goldGrad,color:C.primary,borderRadius:999,padding:"3px 8px",fontSize:10,fontWeight:700,display:"inline-flex",alignItems:"center",gap:2}}>
+    <Icon name="verified" size={11} fill={1}/>Verified
+  </span>
+);
+const Tag=({label})=>(
+  <span style={{background:C.surfaceContainerLow,color:C.outline,border:`1px solid ${C.outlineVariant}`,borderRadius:999,padding:"3px 9px",fontSize:11}}>{label}</span>
+);
+function Toast({msg,onClose}){
+  useEffect(()=>{const t=setTimeout(onClose,3000);return()=>clearTimeout(t);},[]);
+  return(
+    <div style={{position:"fixed",bottom:90,left:"50%",transform:"translateX(-50%)",background:C.primary,color:"#fff",borderRadius:12,padding:"12px 18px",zIndex:9999,display:"flex",alignItems:"center",gap:10,boxShadow:"0 8px 24px rgba(0,0,0,0.3)",minWidth:240,maxWidth:"90vw",animation:"slideUp 0.3s ease"}}>
+      <Icon name="check_circle" size={17} fill={1} color={C.secondaryFixed}/>
+      <span style={{fontSize:13,fontWeight:600,flex:1}}>{msg}</span>
+      <Btn onClick={onClose} style={{opacity:0.7,color:"#fff"}}><Icon name="close" size={15}/></Btn>
+    </div>
+  );
+}
+
+// ── Shared Nav ────────────────────────────────────────────────────────
+function AppHeader({onNavigate,active}){
+  const mob=useIsMobile();
+  const[open,setOpen]=useState(false);
+  const[menu,setMenu]=useState(false);
+  return(
+    <header style={{background:"rgba(252,249,248,0.97)",backdropFilter:"blur(20px)",borderBottom:`1px solid ${C.outlineVariant}`,position:"sticky",top:0,zIndex:100,boxShadow:"0 1px 8px rgba(0,0,0,0.05)"}}>
+      <div style={{maxWidth:1280,margin:"0 auto",padding:mob?"0 16px":"0 24px",height:mob?56:68,display:"flex",alignItems:"center",gap:12}}>
+        <Btn onClick={()=>onNavigate("dashboard")} style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?18:22,fontWeight:700,flexShrink:0}}>OnlyJattz</Btn>
+        {!mob&&(
+          <nav style={{display:"flex",gap:2,flex:1}}>
+            {[["dashboard","Discover"],["swipe","Swipe"],["search","Search"],["chat-list","Messages"],["membership","Plans"]].map(([k,l])=>(
+              <Btn key={k} onClick={()=>onNavigate(k)} style={{padding:"6px 12px",borderRadius:8,color:active===k?C.primary:C.onSurfaceVariant,fontWeight:active===k?700:500,fontSize:13,borderBottom:`2px solid ${active===k?C.gold:"transparent"}`}}>{l}</Btn>
+            ))}
+          </nav>
+        )}
+        <div style={{display:"flex",alignItems:"center",gap:mob?6:8,marginLeft:"auto",flexShrink:0}}>
+          {!mob&&<Btn onClick={()=>onNavigate("membership")} style={{background:goldGrad,color:C.primary,borderRadius:999,padding:"6px 14px",fontSize:12,fontWeight:700}}>Upgrade</Btn>}
+          <div style={{position:"relative"}}>
+            <Btn onClick={()=>setOpen(!open)} style={{width:36,height:36,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",position:"relative"}} className="hover:bg-gray-100">
+              <Icon name="notifications" color={C.onSurfaceVariant} size={22}/>
+              <span style={{position:"absolute",top:6,right:6,width:8,height:8,background:C.error,borderRadius:"50%",border:"2px solid #fff"}}/>
+            </Btn>
+            {open&&(
+              <div style={{position:"absolute",right:0,top:44,width:mob?Math.min(300,window.innerWidth-32):310,background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,boxShadow:"0 8px 32px rgba(0,0,0,0.12)",zIndex:200,overflow:"hidden"}}>
+                <div style={{padding:"12px 14px",borderBottom:`1px solid ${C.outlineVariant}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <span style={{fontWeight:700,color:C.primary,fontSize:14}}>Notifications</span>
+                  <Btn onClick={()=>{onNavigate("notifications");setOpen(false);}} style={{color:C.secondary,fontSize:12,fontWeight:600}} className="hover:underline">View all</Btn>
+                </div>
+                <div style={{maxHeight:260,overflowY:"auto"}}>
+                  {NOTIFS.slice(0,4).map(n=>(
+                    <div key={n.id} style={{padding:"10px 14px",display:"flex",gap:10,alignItems:"flex-start",background:n.unread?"#fffbeb":"#fff",borderBottom:`1px solid ${C.surfaceContainerHighest}`}}>
+                      <div style={{width:30,height:30,borderRadius:"50%",background:n.bg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={n.icon} size={14} color={n.color} fill={1}/></div>
+                      <div style={{flex:1}}><p style={{color:C.onSurface,fontSize:12,lineHeight:1.4,fontWeight:n.unread?600:400}}>{n.text}</p><p style={{color:C.outline,fontSize:10,marginTop:3}}>{n.time}</p></div>
+                      {n.unread&&<div style={{width:7,height:7,borderRadius:"50%",background:C.error,flexShrink:0,marginTop:4}}/>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          <Btn onClick={()=>onNavigate("profile")} style={{width:34,height:34,borderRadius:"50%",overflow:"hidden",border:`2px solid ${C.gold}`,flexShrink:0}}>
+            <img src={AV.user} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+          </Btn>
+          {mob&&(
+            <Btn onClick={()=>setMenu(!menu)} style={{width:34,height:34,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}} className="hover:bg-gray-100">
+              <Icon name={menu?"close":"menu"} color={C.primary} size={22}/>
+            </Btn>
+          )}
+        </div>
+      </div>
+      {mob&&menu&&(
+        <div style={{background:"#fff",borderTop:`1px solid ${C.outlineVariant}`,padding:"8px 12px"}}>
+          {[["dashboard","home","Discover"],["swipe","swipe","Swipe Mode"],["search","search","Search"],["chat-list","chat_bubble","Messages"],["membership","workspace_premium","Plans"],["profile","person","My Profile"]].map(([k,ic,l])=>(
+            <Btn key={k} onClick={()=>{onNavigate(k);setMenu(false);}} style={{width:"100%",padding:"11px 14px",borderRadius:10,textAlign:"left",display:"flex",alignItems:"center",gap:10,marginBottom:2,background:active===k?C.surfaceContainerLow:"transparent"}}>
+              <Icon name={ic} size={19} color={active===k?C.primary:C.onSurfaceVariant} fill={active===k?1:0}/>
+              <span style={{color:active===k?C.primary:C.onSurface,fontSize:14,fontWeight:active===k?700:500}}>{l}</span>
+            </Btn>
+          ))}
+          <div style={{borderTop:`1px solid ${C.outlineVariant}`,marginTop:6,paddingTop:10}}>
+            <Btn onClick={()=>{onNavigate("membership");setMenu(false);}} style={{background:goldGrad,color:C.primary,borderRadius:999,padding:"10px 20px",fontSize:13,fontWeight:700,width:"100%"}}>⭐ Upgrade to Gold</Btn>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function BottomNav({onNavigate,active}){
+  const mob=useIsMobile();
+  if(!mob) return null;
+  const items=[["dashboard","home","Home"],["swipe","swipe","Swipe"],["search","search","Search"],["chat-list","chat_bubble","Chats"],["profile","person","Me"]];
+  return(
+    <nav style={{position:"fixed",bottom:0,left:0,right:0,background:"rgba(252,249,248,0.98)",backdropFilter:"blur(16px)",borderTop:`2px solid rgba(184,134,11,0.18)`,zIndex:50,paddingBottom:"env(safe-area-inset-bottom,0px)",boxShadow:"0 -4px 20px rgba(0,0,0,0.07)"}}>
+      <div style={{display:"flex",justifyContent:"space-around"}}>
+        {items.map(([k,ic,l])=>(
+          <Btn key={k} onClick={()=>onNavigate(k)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:"8px 0",flex:1,color:active===k?C.gold:C.onSurfaceVariant}}>
+            <Icon name={ic} size={24} fill={active===k?1:0}/>
+            <span style={{fontSize:10,fontWeight:active===k?700:500}}>{l}</span>
+          </Btn>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+// ── Profile Card ──────────────────────────────────────────────────────
+function ProfileCard({profile:p,liked,setLiked,onNavigate,toast}){
+  const isLiked=liked.includes(p.id);
+  const toggle=(e)=>{e.stopPropagation();setLiked(l=>isLiked?l.filter(i=>i!==p.id):[...l,p.id]);if(!isLiked)toast?.(`💛 Liked ${p.name.split(" ")[0]}!`);};
+  return(
+    <div onClick={()=>onNavigate("profile-detail",p)} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:18,overflow:"hidden",cursor:"pointer",boxShadow:"0 2px 10px rgba(0,0,0,0.06)"}} className="hover:shadow-xl active:scale-98 transition-all duration-200 group">
+      <div style={{position:"relative",height:220,overflow:"hidden"}}>
+        <img src={p.img} alt={p.name} style={{width:"100%",height:"100%",objectFit:"cover",transition:"transform 0.5s"}} className="group-hover:scale-105"/>
+        <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,rgba(0,0,0,0.5) 0%,transparent 55%)"}}/>
+        {p.verified&&<div style={{position:"absolute",top:10,left:10}}><VBadge/></div>}
+        <Btn onClick={toggle} style={{position:"absolute",top:10,right:10,width:34,height:34,borderRadius:"50%",background:isLiked?"rgba(225,29,72,0.92)":"rgba(255,255,255,0.92)",backdropFilter:"blur(8px)",color:isLiked?"#fff":C.outline,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <Icon name="favorite" size={17} fill={isLiked?1:0}/>
+        </Btn>
+        <div style={{position:"absolute",bottom:8,right:8,background:"rgba(255,255,255,0.92)",backdropFilter:"blur(8px)",borderRadius:7,padding:"3px 9px",fontWeight:700,color:C.primary,fontSize:11}}>{p.match}% Match</div>
+      </div>
+      <div style={{padding:"12px 14px"}}>
+        <h3 style={{color:C.onSurface,fontSize:16,fontFamily:"'Playfair Display',serif",fontWeight:700}}>{p.name}, {p.age}</h3>
+        <p style={{color:C.onSurfaceVariant,fontSize:12,marginTop:2,display:"flex",alignItems:"center",gap:3,flexWrap:"wrap"}}><Icon name="work" size={12}/>{p.job} · <Icon name="location_on" size={12}/>{p.loc}</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:5,marginTop:8}}>
+          <span style={{background:`${C.primary}10`,color:C.primary,borderRadius:999,padding:"2px 8px",fontSize:10,fontWeight:600}}>{p.clan}</span>
+          {p.tags.slice(0,2).map(t=><Tag key={t} label={t}/>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── LANDING ───────────────────────────────────────────────────────────
+function LandingScreen({onNavigate}){
+  const mob=useIsMobile();
+  const[scrolled,setScrolled]=useState(false);
+  useEffect(()=>{const h=()=>setScrolled(window.scrollY>40);window.addEventListener("scroll",h);return()=>window.removeEventListener("scroll",h);},[]);
+  return(
+    <div style={{background:C.surface,minHeight:"100vh"}}>
+      <nav style={{background:scrolled?"rgba(252,249,248,0.96)":"transparent",backdropFilter:scrolled?"blur(16px)":"none",borderBottom:scrolled?`1px solid ${C.outlineVariant}`:"none",position:"fixed",top:0,left:0,right:0,zIndex:50,transition:"all 0.3s",padding:`0 ${mob?16:40}px`,height:mob?56:72,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <span style={{fontFamily:"'Playfair Display',serif",color:scrolled?C.primary:"#fff",fontSize:mob?20:26,fontWeight:700,transition:"color 0.3s"}}>OnlyJattz</span>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          {!mob&&<Btn onClick={()=>onNavigate("gateway")} style={{color:scrolled?C.onSurfaceVariant:"rgba(255,255,255,0.85)",fontSize:13,padding:"7px 14px",fontWeight:600}}>Sign In</Btn>}
+          <Btn onClick={()=>onNavigate("gateway")} style={{background:goldGrad,color:C.primary,borderRadius:999,padding:mob?"8px 16px":"10px 22px",fontSize:mob?13:14,fontWeight:700,boxShadow:"0 4px 16px rgba(184,134,11,0.4)"}}>Join Free</Btn>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section style={{background:burGrad,minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:mob?"100px 20px 60px":"120px 40px 80px",position:"relative",overflow:"hidden",textAlign:"center"}}>
+        {[200,380,560].map((s,i)=>(
+          <div key={i} style={{position:"absolute",width:s,height:s,borderRadius:"50%",border:`1px solid rgba(232,195,73,${0.12-i*0.03})`,top:"50%",left:"50%",transform:"translate(-50%,-50%)",pointerEvents:"none"}}/>
+        ))}
+        <div style={{position:"relative",zIndex:1,maxWidth:640}}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:6,background:"rgba(255,255,255,0.08)",border:"1px solid rgba(232,195,73,0.3)",borderRadius:999,padding:"5px 14px",marginBottom:20}}>
+            <Icon name="workspace_premium" size={12} color={C.secondaryFixed} fill={1}/>
+            <span style={{color:C.secondaryFixed,fontSize:10,fontWeight:700,letterSpacing:"0.15em"}}>EXCLUSIVE JATT MATRIMONY</span>
+          </div>
+          <h1 style={{fontFamily:"'Playfair Display',serif",color:"#fff",fontSize:mob?"clamp(30px,9vw,46px)":"clamp(36px,6vw,64px)",lineHeight:1.15,marginBottom:16}}>
+            Find Your Perfect<br/><em style={{color:C.secondaryFixed}}>Jatt Match</em>
+          </h1>
+          <p style={{color:"rgba(255,255,255,0.78)",fontSize:mob?14:17,lineHeight:1.7,marginBottom:28,maxWidth:500,margin:"0 auto 28px"}}>
+            The exclusive matrimonial platform for verified Jatt professionals. Heritage meets ambition.
+          </p>
+          <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>
+            <Btn onClick={()=>onNavigate("gateway")} style={{background:goldGrad,color:C.primary,borderRadius:999,padding:mob?"12px 24px":"14px 32px",fontSize:mob?14:16,fontWeight:700,boxShadow:"0 6px 24px rgba(184,134,11,0.45)",display:"flex",alignItems:"center",gap:7}}>
+              Find Your Match <Icon name="arrow_forward" size={16}/>
+            </Btn>
+            <Btn onClick={()=>onNavigate("swipe")} style={{background:"rgba(255,255,255,0.1)",border:"2px solid rgba(255,255,255,0.3)",color:"#fff",borderRadius:999,padding:mob?"12px 20px":"14px 28px",fontSize:mob?13:15,fontWeight:600,backdropFilter:"blur(8px)",display:"flex",alignItems:"center",gap:6}}>
+              <Icon name="swipe" size={16}/>Browse
+            </Btn>
+          </div>
+          <p style={{color:"rgba(255,255,255,0.4)",fontSize:11,marginTop:24}}>12,847 verified members · 1,203 matches made</p>
+        </div>
+        {!mob&&(
+          <div style={{display:"flex",gap:20,marginTop:52,flexWrap:"wrap",justifyContent:"center",position:"relative",zIndex:1}}>
+            {[{img:AV.hero1,r:"-4deg"},{img:AV.harpreet,r:"6deg",ty:"36px"},{img:AV.hero2,r:"-5deg",ty:"-16px"}].map((p,i)=>(
+              <div key={i} style={{width:140,height:200,borderRadius:16,overflow:"hidden",border:"2px solid rgba(232,195,73,0.5)",transform:`rotate(${p.r}) translateY(${p.ty||0})`,boxShadow:"0 20px 40px rgba(0,0,0,0.4)",transition:"transform 0.3s"}} className="hover:rotate-0 hover:scale-105">
+                <img src={p.img} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+              </div>
+            ))}
+          </div>
+        )}
+        {mob&&(
+          <div style={{display:"flex",gap:12,marginTop:40,position:"relative",zIndex:1}}>
+            {[AV.harpreet,AV.amrit,AV.jasleen].map((img,i)=>(
+              <div key={i} style={{width:80,height:110,borderRadius:12,overflow:"hidden",border:"2px solid rgba(232,195,73,0.5)",boxShadow:"0 10px 20px rgba(0,0,0,0.4)",transform:`rotate(${[-4,4,-4][i]}deg)`}}>
+                <img src={img} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Stats */}
+      <section style={{background:C.primary,padding:mob?"20px 16px":"28px 40px"}}>
+        <div style={{maxWidth:900,margin:"0 auto",display:"grid",gridTemplateColumns:mob?"1fr 1fr":"repeat(4,1fr)",gap:mob?16:24,textAlign:"center"}}>
+          {[["12,847","Members"],["1,203","Matches"],["98%","Satisfaction"],["3.2M","Views/Month"]].map(([v,l])=>(
+            <div key={l}><p style={{fontFamily:"'Playfair Display',serif",color:C.secondaryFixed,fontSize:mob?24:30,fontWeight:700}}>{v}</p><p style={{color:"rgba(255,255,255,0.55)",fontSize:12}}>{l}</p></div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section style={{padding:mob?"40px 16px":"72px 40px",background:C.surface}}>
+        <div style={{maxWidth:1000,margin:"0 auto"}}>
+          <div style={{textAlign:"center",marginBottom:36}}>
+            <h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?26:34,fontWeight:700}}>Why OnlyJattz?</h2>
+            <div style={{background:goldGrad,height:3,width:70,borderRadius:2,margin:"10px auto"}}/>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:mob?"1fr 1fr":"repeat(3,1fr)",gap:14}}>
+            {[["verified_user","100% Verified","Government ID verified before going live."],["family_history","Family First","Clan info, family background and values."],["lock","Privacy First","Your data never shared without consent."],["workspace_premium","Elite Matching","Dedicated managers for Platinum members."],["search","Smart Filters","Filter by clan, profession, location."],["favorite","High Success","1 in 10 finds their match in 3 months."]].map(([ic,t,d])=>(
+              <div key={t} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:mob?"18px 14px":"22px 18px",textAlign:"center",boxShadow:"0 2px 10px rgba(0,0,0,0.04)"}}>
+                <div style={{width:44,height:44,borderRadius:"50%",background:`${C.primary}0f`,margin:"0 auto 12px",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={ic} size={22} color={C.primary} fill={1}/></div>
+                <h3 style={{color:C.primary,fontWeight:700,fontSize:13,marginBottom:5}}>{t}</h3>
+                <p style={{color:C.onSurfaceVariant,fontSize:11,lineHeight:1.6}}>{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section style={{padding:mob?"40px 16px":"72px 40px",background:C.surfaceContainerLow}}>
+        <div style={{maxWidth:760,margin:"0 auto"}}>
+          <h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?26:34,fontWeight:700,textAlign:"center",marginBottom:32}}>Premium Plans</h2>
+          <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 1fr",gap:16}}>
+            {[
+              {name:"Gold",price:"₹14,999",period:"6 Months",bg:C.surface,border:`2px solid ${C.secondaryFixed}`,nc:C.primary,pc:C.primary,fc:C.onSurface,btnBg:goldGrad,btnC:C.primary,badge:<GoldBadge text="POPULAR"/>,features:["Unlimited Messages","View Contacts","Advanced Filters","Priority Support","Profile Boost"]},
+              {name:"Platinum",price:"₹29,999",period:"12 Months",bg:C.primary,border:"none",nc:C.secondaryFixed,pc:"#fff",fc:"rgba(255,255,255,0.85)",btnBg:C.secondaryFixed,btnC:C.primary,badge:<span style={{border:`1px solid ${C.secondaryFixed}`,color:C.secondaryFixed,borderRadius:999,padding:"3px 10px",fontSize:11,fontWeight:700}}>ELITE</span>,features:["All Gold Features","Dedicated Manager","3 Family Intros/Month","Background Report","Concierge Matchmaking"]},
+            ].map(pl=>(
+              <div key={pl.name} style={{background:pl.bg,border:pl.border,borderRadius:20,padding:"24px 22px",display:"flex",flexDirection:"column"}}>
+                {pl.badge}
+                <h3 style={{color:pl.nc,fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:700,marginTop:12}}>{pl.name}</h3>
+                <p style={{color:pl.pc,fontSize:30,fontWeight:700,margin:"7px 0"}}>{pl.price}<span style={{fontSize:12,opacity:0.6,fontWeight:400}}> / {pl.period}</span></p>
+                <ul style={{margin:"14px 0",flex:1,display:"flex",flexDirection:"column",gap:9}}>
+                  {pl.features.map(f=><li key={f} style={{display:"flex",alignItems:"center",gap:8}}><Icon name="check_circle" size={15} color={C.secondaryFixedDim} fill={1}/><span style={{color:pl.fc,fontSize:13}}>{f}</span></li>)}
+                </ul>
+                <Btn onClick={()=>onNavigate("gateway")} style={{background:pl.btnBg,color:pl.btnC,borderRadius:12,height:46,width:"100%",fontSize:14,fontWeight:700}}>Select {pl.name}</Btn>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section style={{background:burGrad,padding:mob?"48px 20px":"60px 40px",textAlign:"center"}}>
+        <h2 style={{fontFamily:"'Playfair Display',serif",color:"#fff",fontSize:mob?24:34,fontWeight:700,marginBottom:12}}>Your Match is Waiting</h2>
+        <p style={{color:"rgba(255,255,255,0.7)",fontSize:14,marginBottom:28}}>Join thousands of verified Jatt professionals.</p>
+        <Btn onClick={()=>onNavigate("gateway")} style={{background:goldGrad,color:C.primary,borderRadius:999,padding:"14px 36px",fontSize:15,fontWeight:700,boxShadow:"0 6px 24px rgba(184,134,11,0.4)"}}>Begin Your Journey</Btn>
+      </section>
+      <footer style={{background:"#110f08",padding:"28px 20px",color:C.secondaryFixed}}>
+        <div style={{maxWidth:960,margin:"0 auto",display:"flex",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center",gap:16}}>
+          <span style={{fontFamily:"'Playfair Display',serif",fontSize:18}}>OnlyJattz</span>
+          <div style={{display:"flex",flexWrap:"wrap",gap:16,fontSize:12,opacity:0.6}}>{["Privacy","Terms","Help","Contact"].map(l=><a key={l} href="#" style={{color:"inherit"}}>{l}</a>)}</div>
+          <p style={{fontSize:11,opacity:0.35}}>© 2024 OnlyJattz</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ── GATEWAY ───────────────────────────────────────────────────────────
+function GatewayScreen({onNavigate}){
+  const mob=useIsMobile();
+  const[tab,setTab]=useState("login");
+  const[email,setEmail]=useState("");const[pwd,setPwd]=useState("");const[name,setName]=useState("");const[phone,setPhone]=useState("");
+  const[ae,setAe]=useState("");const[ap,setAp]=useState("");
+  const inp={border:`1px solid ${C.outlineVariant}`,background:C.surfaceContainerLow,color:C.onSurface,borderRadius:10,height:46,padding:"0 14px",width:"100%",fontSize:14,outline:"none"};
+  return(
+    <div style={{minHeight:"100vh",background:C.surfaceContainerLow,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:mob?"16px":"32px 16px"}}>
+      <div style={{textAlign:"center",marginBottom:24}}>
+        <h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?28:32,fontWeight:700}}>OnlyJattz</h1>
+        <p style={{color:C.secondary,fontSize:10,letterSpacing:"0.15em",fontWeight:600,textTransform:"uppercase",marginTop:4}}>Verified Jatt Matrimonial</p>
+      </div>
+      <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:20,maxWidth:860,width:"100%",display:"flex",flexDirection:mob?"column":"row",overflow:"hidden",boxShadow:"0 20px 60px rgba(42,0,2,0.12)"}}>
+        {/* Member */}
+        <section style={{flex:1,padding:mob?"24px 20px":"36px",borderRight:mob?"none":`1px solid ${C.outlineVariant}`,borderBottom:mob?`1px solid ${C.outlineVariant}`:"none"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:22}}>
+            <h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:18,fontWeight:700}}>Member Access</h2>
+            <div style={{background:C.surfaceContainerHigh,borderRadius:999,padding:3,display:"flex"}}>
+              {[["login","Login"],["signup","Sign Up"]].map(([k,l])=>(
+                <Btn key={k} onClick={()=>setTab(k)} style={{background:tab===k?C.primary:"transparent",color:tab===k?"#fff":C.onSurfaceVariant,borderRadius:999,padding:"5px 16px",fontSize:12,fontWeight:600}}>{l}</Btn>
+              ))}
+            </div>
+          </div>
+          {tab==="login"?(
+            <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              <div><label style={{color:C.onSurfaceVariant,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:5}}>Email / Phone</label><input style={inp} value={email} onChange={e=>setEmail(e.target.value)} placeholder="member@example.com"/></div>
+              <div><label style={{color:C.onSurfaceVariant,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:5}}>Password</label><input style={inp} type="password" value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••"/></div>
+              <Btn onClick={()=>onNavigate("dashboard")} style={{background:C.primary,color:"#fff",borderRadius:10,height:48,width:"100%",fontSize:15,fontWeight:700}}>Login to Your Journey</Btn>
+              <div style={{display:"flex",alignItems:"center",gap:10}}><div style={{flex:1,height:1,background:C.outlineVariant}}/><span style={{color:C.onSurfaceVariant,fontSize:10,fontWeight:600,textTransform:"uppercase"}}>or</span><div style={{flex:1,height:1,background:C.outlineVariant}}/></div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+                {[["account_circle","Google"],["phone_iphone","Apple"]].map(([ic,p])=>(
+                  <Btn key={p} style={{border:`1px solid ${C.outlineVariant}`,borderRadius:10,height:42,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:13,fontWeight:600,color:C.onSurface}} className="hover:bg-gray-50"><Icon name={ic} size={17}/>{p}</Btn>
+                ))}
+              </div>
+            </div>
+          ):(
+            <div style={{display:"flex",flexDirection:"column",gap:12}}>
+              {[["Full Name","text",name,setName,"As per ID"],["Phone","tel",phone,setPhone,"+91 98765 43210"],["Email","email",email,setEmail,"you@example.com"],["Password","password",pwd,setPwd,"Min. 8 characters"]].map(([l,t,v,s,ph])=>(
+                <div key={l}><label style={{color:C.onSurfaceVariant,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:5}}>{l}</label><input style={inp} type={t} value={v} onChange={e=>s(e.target.value)} placeholder={ph}/></div>
+              ))}
+              <Btn onClick={()=>onNavigate("verification")} style={{background:C.secondary,color:"#fff",borderRadius:10,height:48,width:"100%",fontSize:14,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7}}>Begin My Journey <Icon name="favorite" size={16} fill={1}/></Btn>
+            </div>
+          )}
+        </section>
+        {/* Admin */}
+        <section style={{flex:1,background:C.primary,padding:mob?"24px 20px":"36px",display:"flex",flexDirection:"column"}}>
+          <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:6}}><Icon name="shield_person" size={19} color={C.secondaryFixed}/><h2 style={{fontFamily:"'Playfair Display',serif",color:C.secondaryFixed,fontSize:18,fontWeight:700}}>Admin Portal</h2></div>
+          <p style={{color:"rgba(255,255,255,0.5)",fontSize:12,marginBottom:22}}>Secure oversight and verification console.</p>
+          <div style={{display:"flex",flexDirection:"column",gap:13,flex:1}}>
+            {[["Email","email",ae,setAe,"admin@onlyjattz.com"],["Password","password",ap,setAp,"••••••••"]].map(([l,t,v,s,ph])=>(
+              <div key={l}><label style={{color:"rgba(255,255,255,0.6)",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:5}}>{l}</label><input style={{...inp,background:"rgba(255,255,255,0.08)",border:"1px solid rgba(255,255,255,0.15)",color:"#fff"}} type={t} value={v} onChange={e=>s(e.target.value)} placeholder={ph}/></div>
+            ))}
+            <div style={{background:"rgba(255,255,255,0.07)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:10,padding:"12px 14px",display:"flex",gap:9,alignItems:"center"}}>
+              <Icon name="security" size={17} color={C.secondaryFixed}/><div><p style={{color:"#fff",fontSize:12,fontWeight:700}}>2FA Required</p><p style={{color:"rgba(255,255,255,0.5)",fontSize:11}}>Hardware key or biometric needed</p></div>
+            </div>
+            <Btn onClick={()=>onNavigate("admin")} style={{border:`1px solid ${C.secondaryFixed}`,color:C.secondaryFixed,borderRadius:10,height:46,width:"100%",fontSize:13,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7,marginTop:"auto"}} className="hover:bg-white/10">
+              <Icon name="lock_open" size={16}/>Secure Admin Login
+            </Btn>
+          </div>
+        </section>
+      </div>
+      <Btn onClick={()=>onNavigate("landing")} style={{color:C.onSurfaceVariant,marginTop:16,fontSize:13,display:"flex",alignItems:"center",gap:4}} className="hover:underline"><Icon name="arrow_back" size={14}/>Back to landing</Btn>
+    </div>
+  );
+}
+
+// ── VERIFICATION ──────────────────────────────────────────────────────
+function VerificationScreen({onNavigate}){
+  const[step,setStep]=useState(0);
+  const[otp,setOtp]=useState(["","","","","",""]);
+  const steps=[{icon:"badge",label:"ID"},{icon:"camera_front",label:"Selfie"},{icon:"phone_iphone",label:"OTP"},{icon:"workspace_premium",label:"Done!"}];
+  const next=()=>step<3?setStep(s=>s+1):onNavigate("dashboard");
+  return(
+    <div style={{minHeight:"100vh",background:C.surfaceContainerLow,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px 16px"}}>
+      <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:22,maxWidth:440,width:"100%",overflow:"hidden",boxShadow:"0 20px 60px rgba(42,0,2,0.12)"}}>
+        <div style={{background:burGrad,padding:"22px 24px"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:13}}>
+            {steps.map((s,i)=>(
+              <div key={i} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+                <div style={{width:32,height:32,borderRadius:"50%",background:i<step?C.secondaryFixed:i===step?"rgba(255,255,255,0.18)":"rgba(255,255,255,0.07)",border:`2px solid ${i<=step?C.secondaryFixed:"rgba(255,255,255,0.18)"}`,display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.3s"}}>
+                  {i<step?<Icon name="check" size={14} color={C.primary}/>:<Icon name={s.icon} size={14} color={i===step?"#fff":"rgba(255,255,255,0.35)"} fill={i===step?1:0}/>}
+                </div>
+                <span style={{color:i<=step?C.secondaryFixed:"rgba(255,255,255,0.3)",fontSize:9,fontWeight:600}}>{s.label}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{height:4,background:"rgba(255,255,255,0.15)",borderRadius:2}}><div style={{height:4,background:C.secondaryFixed,borderRadius:2,width:`${(step/3)*100}%`,transition:"width 0.4s"}}/></div>
+        </div>
+        <div style={{padding:"26px 22px"}}>
+          {step===0&&<div style={{textAlign:"center",display:"flex",flexDirection:"column",gap:16}}>
+            <Icon name="badge" size={48} color={C.primary}/>
+            <div><h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:21,fontWeight:700}}>ID Verification</h2><p style={{color:C.onSurfaceVariant,fontSize:13,marginTop:7,lineHeight:1.6}}>Upload a government-issued photo ID.</p></div>
+            <div style={{border:`2px dashed ${C.outlineVariant}`,borderRadius:14,padding:"28px 16px",cursor:"pointer",background:C.surfaceContainerLow}} className="active:bg-gray-100">
+              <Icon name="cloud_upload" size={36} color={C.outline}/><p style={{color:C.onSurface,fontWeight:600,marginTop:9,fontSize:14}}>Tap to upload</p><p style={{color:C.outline,fontSize:11,marginTop:3}}>JPG, PNG or PDF · Max 10MB</p>
+            </div>
+          </div>}
+          {step===1&&<div style={{textAlign:"center",display:"flex",flexDirection:"column",gap:16}}>
+            <Icon name="camera_front" size={48} color={C.primary}/>
+            <div><h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:21,fontWeight:700}}>Selfie Check</h2><p style={{color:C.onSurfaceVariant,fontSize:13,marginTop:7,lineHeight:1.6}}>Take a live selfie to confirm your identity.</p></div>
+            <div style={{background:C.surfaceContainerHigh,borderRadius:14,aspectRatio:"4/3",display:"flex",alignItems:"center",justifyContent:"center",border:`2px dashed ${C.outlineVariant}`}}>
+              <div style={{textAlign:"center"}}><Icon name="videocam" size={40} color={C.outline}/><p style={{color:C.onSurfaceVariant,fontSize:12,marginTop:7}}>Camera preview</p></div>
+            </div>
+          </div>}
+          {step===2&&<div style={{textAlign:"center",display:"flex",flexDirection:"column",gap:16,alignItems:"center"}}>
+            <Icon name="phone_iphone" size={48} color={C.primary}/>
+            <div><h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:21,fontWeight:700}}>Phone Verification</h2><p style={{color:C.onSurfaceVariant,fontSize:13,marginTop:7}}>OTP sent to <strong>+91 98765 XXXXX</strong></p></div>
+            <div style={{display:"flex",gap:7}}>
+              {otp.map((v,i)=><input key={i} maxLength={1} value={v} onChange={e=>{const n=[...otp];n[i]=e.target.value;setOtp(n);}} style={{width:40,height:50,border:`2px solid ${v?C.primary:C.outlineVariant}`,borderRadius:10,textAlign:"center",fontSize:20,fontWeight:700,color:C.primary,outline:"none",background:v?`${C.primary}08`:"#fff",transition:"all 0.2s"}}/>)}
+            </div>
+            <p style={{color:C.onSurfaceVariant,fontSize:12}}>Didn't get it? <span style={{color:C.secondary,fontWeight:600,cursor:"pointer"}}>Resend OTP</span></p>
+          </div>}
+          {step===3&&<div style={{textAlign:"center",display:"flex",flexDirection:"column",gap:16,alignItems:"center"}}>
+            <div style={{width:80,height:80,borderRadius:"50%",background:goldGrad,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 8px 24px rgba(184,134,11,0.45)"}}><Icon name="workspace_premium" size={40} color={C.primary} fill={1}/></div>
+            <div><h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:24,fontWeight:700}}>You're Verified! 🎉</h2><p style={{color:C.onSurfaceVariant,fontSize:13,marginTop:7,lineHeight:1.6}}>Welcome to the exclusive OnlyJattz family.</p></div>
+            <div style={{background:C.surfaceContainerLow,border:`1px solid ${C.outlineVariant}`,borderRadius:12,padding:"12px 16px",display:"flex",alignItems:"center",gap:10,width:"100%"}}><VBadge/><div style={{textAlign:"left"}}><p style={{color:C.primary,fontWeight:700,fontSize:13}}>Arshdeep Singh</p><p style={{color:C.outline,fontSize:11}}>Verified Member · 2024</p></div></div>
+          </div>}
+          <Btn onClick={next} style={{background:step===3?goldGrad:C.primary,color:step===3?C.primary:"#fff",borderRadius:12,height:48,width:"100%",fontSize:14,fontWeight:700,marginTop:20,display:"flex",alignItems:"center",justifyContent:"center",gap:7}}>{step===3?"Explore Matches 🎉":"Continue →"}</Btn>
+          {step>0&&step<3&&<Btn onClick={()=>setStep(s=>s-1)} style={{color:C.onSurfaceVariant,fontSize:13,width:"100%",marginTop:10,textAlign:"center"}} className="hover:underline">← Back</Btn>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── SWIPE ─────────────────────────────────────────────────────────────
+function SwipeScreen({onNavigate,liked,setLiked,toast}){
+  const mob=useIsMobile();
+  const[idx,setIdx]=useState(0);const[anim,setAnim]=useState(null);
+  const cur=PROFILES[idx%PROFILES.length];const nxt=PROFILES[(idx+1)%PROFILES.length];
+  const handle=(type)=>{setAnim(type);if(type==="like"){setLiked(l=>[...new Set([...l,cur.id])]);toast?.(`💛 Liked ${cur.name.split(" ")[0]}!`);}setTimeout(()=>{setIdx(i=>i+1);setAnim(null);},360);};
+  const cardH=mob?460:500;
+  return(
+    <div style={{background:C.surfaceContainerLow,minHeight:"100vh",paddingBottom:mob?80:20}}>
+      <AppHeader onNavigate={onNavigate} active="swipe"/>
+      <main style={{maxWidth:420,margin:"0 auto",padding:mob?"16px 16px":"24px 16px",display:"flex",flexDirection:"column",alignItems:"center",gap:16}}>
+        <div style={{textAlign:"center"}}><h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?22:26,fontWeight:700}}>Discover</h1><p style={{color:C.onSurfaceVariant,fontSize:12}}>{PROFILES.length-(idx%PROFILES.length)} profiles remaining</p></div>
+        <div style={{position:"relative",width:"100%",maxWidth:380,height:cardH}}>
+          <div style={{position:"absolute",inset:0,transform:"scale(0.94) translateY(10px)",zIndex:1,borderRadius:22,overflow:"hidden",boxShadow:"0 16px 40px rgba(42,0,2,0.14)"}}>
+            <img src={nxt.img} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+            <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,rgba(42,0,2,0.9) 0%,transparent 55%)"}}/>
+          </div>
+          <div style={{position:"absolute",inset:0,zIndex:2,transform:anim==="like"?"translateX(130%) rotate(16deg)":anim==="pass"?"translateX(-130%) rotate(-16deg)":"none",transition:anim?"transform 0.32s ease":"none",borderRadius:22,overflow:"hidden",boxShadow:"0 20px 56px rgba(42,0,2,0.22)"}}>
+            <img src={cur.img} alt={cur.name} style={{width:"100%",height:"100%",objectFit:"cover",userSelect:"none"}}/>
+            <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,rgba(42,0,2,0.94) 0%,rgba(42,0,2,0.2) 55%,transparent 100%)"}}/>
+            <div style={{position:"absolute",top:14,left:14,display:"flex",gap:7}}>{cur.verified&&<VBadge/>}<span style={{background:"rgba(255,255,255,0.15)",backdropFilter:"blur(8px)",color:"#fff",borderRadius:999,padding:"3px 9px",fontSize:11,fontWeight:600,border:"1px solid rgba(255,255,255,0.25)"}}>{cur.match}%</span></div>
+            <div style={{position:"absolute",bottom:18,left:18,right:18}}>
+              <h3 style={{color:"#fff",fontSize:mob?20:22,fontFamily:"'Playfair Display',serif",fontWeight:700}}>{cur.name}, {cur.age}</h3>
+              <p style={{color:"rgba(255,255,255,0.75)",fontSize:12,marginTop:2,display:"flex",alignItems:"center",gap:5}}><Icon name="work" size={12}/>{cur.job} · <Icon name="location_on" size={12}/>{cur.loc}</p>
+              <div style={{display:"flex",gap:6,marginTop:9,flexWrap:"wrap"}}>{cur.tags.slice(0,2).map(t=><span key={t} style={{background:"rgba(255,255,255,0.14)",backdropFilter:"blur(4px)",color:"#fff",borderRadius:999,padding:"3px 9px",fontSize:11,border:"1px solid rgba(255,255,255,0.2)"}}>{t}</span>)}</div>
+              <div style={{display:"flex",gap:14,marginTop:16,justifyContent:"center"}}>
+                <Btn onClick={()=>handle("pass")} style={{width:50,height:50,borderRadius:"50%",background:"rgba(255,255,255,0.14)",backdropFilter:"blur(8px)",border:"2px solid rgba(255,255,255,0.3)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="close" size={22}/></Btn>
+                <Btn onClick={()=>onNavigate("profile-detail",cur)} style={{width:50,height:50,borderRadius:"50%",background:"rgba(255,255,255,0.14)",backdropFilter:"blur(8px)",border:"2px solid rgba(255,255,255,0.3)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="info" size={20}/></Btn>
+                <Btn onClick={()=>handle("like")} style={{width:62,height:62,borderRadius:"50%",background:goldGrad,boxShadow:"0 4px 20px rgba(184,134,11,0.5)",color:C.primary,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="favorite" size={26} fill={1}/></Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+        {liked.length>0&&(
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:12,padding:"11px 16px",display:"flex",alignItems:"center",gap:10,width:"100%",maxWidth:380,boxShadow:"0 2px 8px rgba(0,0,0,0.06)"}}>
+            <Icon name="favorite" size={18} color={C.error} fill={1}/>
+            <span style={{color:C.onSurface,fontSize:13,fontWeight:600,flex:1}}>{liked.length} profile{liked.length!==1?"s":""} liked</span>
+            <Btn onClick={()=>onNavigate("search")} style={{color:C.secondary,fontSize:12,fontWeight:600}} className="hover:underline">View all</Btn>
+          </div>
+        )}
+      </main>
+      <BottomNav onNavigate={onNavigate} active="swipe"/>
+    </div>
+  );
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────
+function DashboardScreen({onNavigate,liked,setLiked,toast}){
+  const mob=useIsMobile();
+  const[filter,setFilter]=useState("All");
+  const filters=["All","Sandhu","Gill","Dhillon","Canada","UK"];
+  return(
+    <div style={{background:C.surface,minHeight:"100vh"}}>
+      <AppHeader onNavigate={onNavigate} active="dashboard"/>
+      <main style={{maxWidth:1280,margin:"0 auto",padding:mob?"16px 14px 100px":"28px 28px 100px"}}>
+        {/* Welcome */}
+        <section style={{marginBottom:20}}>
+          <h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?22:32,fontWeight:700}}>Welcome back, Arshdeep 👋</h1>
+          <p style={{color:C.onSurfaceVariant,fontSize:13,marginTop:3}}>Your curated elite matches are ready.</p>
+        </section>
+        {/* Stats */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:mob?8:12,marginBottom:20}}>
+          {[{icon:"favorite",label:"Interests",val:3,c:C.error},{icon:"visibility",label:"Views",val:5,c:C.secondary},{icon:"chat_bubble",label:"Messages",val:1,c:"#0284c7"}].map(s=>(
+            <div key={s.label} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:14,padding:mob?"12px 10px":"14px 16px",display:"flex",flexDirection:mob?"column":"row",alignItems:mob?"flex-start":"center",gap:mob?6:10,boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <div style={{width:36,height:36,borderRadius:"50%",background:`${s.c}14`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={s.icon} size={17} color={s.c} fill={1}/></div>
+              <div><p style={{color:C.outline,fontSize:10,letterSpacing:"0.08em",textTransform:"uppercase"}}>{s.label}</p><p style={{color:C.primary,fontSize:mob?18:20,fontFamily:"'Playfair Display',serif",fontWeight:700}}>{s.val}</p></div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 340px",gap:20}}>
+          <div style={{display:"flex",flexDirection:"column",gap:16}}>
+            {/* Filters */}
+            <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
+              {filters.map(f=><Btn key={f} onClick={()=>setFilter(f)} style={{background:filter===f?C.primary:C.surfaceContainerLow,color:filter===f?"#fff":C.onSurfaceVariant,border:`1px solid ${filter===f?C.primary:C.outlineVariant}`,borderRadius:999,padding:"6px 14px",fontSize:12,fontWeight:600}}>{f}</Btn>)}
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <h2 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?18:22,fontWeight:700}}>Top Recommendations</h2>
+              <div style={{display:"flex",gap:7}}>
+                {!mob&&<Btn onClick={()=>onNavigate("swipe")} style={{background:C.secondaryFixed,color:C.primary,borderRadius:999,padding:"5px 12px",fontSize:11,fontWeight:700,display:"flex",alignItems:"center",gap:4}}><Icon name="swipe" size={13}/>Swipe</Btn>}
+                <Btn onClick={()=>onNavigate("search")} style={{color:C.secondary,fontSize:12,fontWeight:600,display:"flex",alignItems:"center"}} className="hover:underline">All <Icon name="chevron_right" size={15}/></Btn>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:mob?"1fr 1fr":"1fr 1fr",gap:mob?10:16}}>
+              {PROFILES.map(p=><ProfileCard key={p.id} profile={p} liked={liked} setLiked={setLiked} onNavigate={onNavigate} toast={toast}/>)}
+            </div>
+            {/* Matchmaker tip */}
+            <div style={{background:C.primaryContainer,borderRadius:18,padding:mob?"18px 16px":"22px 24px",display:"flex",flexWrap:"wrap",alignItems:"center",gap:14,position:"relative",overflow:"hidden"}}>
+              <div style={{width:60,height:60,borderRadius:"50%",border:`2px solid ${C.secondaryFixed}`,overflow:"hidden",flexShrink:0}}><img src={AV.manager} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></div>
+              <div style={{flex:1,minWidth:150}}>
+                <p style={{color:C.secondaryFixed,fontSize:9,letterSpacing:"0.2em",fontWeight:700,textTransform:"uppercase",marginBottom:5}}>Matchmaker Insight</p>
+                <h3 style={{color:"rgba(255,218,215,1)",fontFamily:"'Playfair Display',serif",fontSize:13,fontWeight:600,marginBottom:4}}>"Traditional values with modern ambition attract the most compatible profiles."</h3>
+                <p style={{color:"rgba(255,180,173,0.75)",fontSize:11}}>Rohan Singh · Senior Relationship Manager</p>
+              </div>
+              <Btn onClick={()=>onNavigate("chat-detail")} style={{background:C.secondaryFixed,color:C.primary,borderRadius:10,padding:"9px 16px",fontSize:12,fontWeight:700,flexShrink:0}}>Chat</Btn>
+              <div style={{position:"absolute",inset:0,backgroundImage:"radial-gradient(rgba(254,214,91,0.07) 0.5px,transparent 0.5px)",backgroundSize:"14px 14px",pointerEvents:"none"}}/>
+            </div>
+          </div>
+          {/* Sidebar - only desktop */}
+          {!mob&&(
+            <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              {/* Profile strength */}
+              <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:20,padding:"20px",textAlign:"center",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:14}}>Profile Strength</h3>
+                <div style={{position:"relative",width:110,height:110,margin:"0 auto 12px"}}>
+                  <svg width="110" height="110" style={{transform:"rotate(-90deg)"}}>
+                    <circle cx="55" cy="55" r="47" fill="none" stroke={C.outlineVariant} strokeWidth="9"/>
+                    <circle cx="55" cy="55" r="47" fill="none" stroke={C.secondaryFixed} strokeWidth="9" strokeDasharray={`${0.85*2*Math.PI*47} ${2*Math.PI*47}`} strokeLinecap="round"/>
+                  </svg>
+                  <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}><span style={{fontFamily:"'Playfair Display',serif",color:C.secondary,fontSize:24,fontWeight:700}}>85%</span><span style={{color:C.outline,fontSize:9,textTransform:"uppercase"}}>Complete</span></div>
+                </div>
+                <p style={{color:C.onSurfaceVariant,fontSize:12,marginBottom:12}}>Add quiz results to reach 100%.</p>
+                <Btn onClick={()=>onNavigate("profile")} style={{background:C.primary,color:"#fff",borderRadius:999,height:36,width:"100%",fontSize:12,fontWeight:700}}>Complete Profile</Btn>
+              </div>
+              {/* New Interests */}
+              <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:20,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                  <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700}}>New Interests</h3>
+                  <span style={{background:C.secondaryFixed,color:C.primary,fontSize:10,fontWeight:700,borderRadius:999,padding:"2px 7px"}}>3 NEW</span>
+                </div>
+                {[{name:"Simran Dhillon",img:AV.simran,t:"2h ago"},{name:"Preet Brar",img:AV.preet,t:"5h ago"},{name:"Harman Sandhu",img:AV.harman,t:"Yesterday"}].map(r=>(
+                  <div key={r.name} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 5px",borderRadius:9}} className="hover:bg-gray-50 transition-colors">
+                    <img src={r.img} alt="" style={{width:40,height:40,borderRadius:"50%",objectFit:"cover",border:`2px solid ${C.gold}`}}/>
+                    <div style={{flex:1}}><p style={{color:C.onSurface,fontSize:12,fontWeight:600}}>{r.name}</p><p style={{color:C.outline,fontSize:10}}>{r.t}</p></div>
+                    <div style={{display:"flex",gap:4}}>
+                      <Btn style={{width:26,height:26,borderRadius:"50%",border:`1px solid ${C.outlineVariant}`,color:C.error,display:"flex",alignItems:"center",justifyContent:"center"}} className="hover:bg-red-50"><Icon name="close" size={13}/></Btn>
+                      <Btn style={{width:26,height:26,borderRadius:"50%",background:C.primary,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="check" size={13}/></Btn>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {/* Gold CTA */}
+              <div style={{background:goldGrad,borderRadius:18,padding:"20px",textAlign:"center",boxShadow:"0 4px 20px rgba(184,134,11,0.3)"}}>
+                <Icon name="workspace_premium" size={32} color={C.primary} fill={1}/>
+                <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:17,fontWeight:700,marginTop:6,marginBottom:4}}>Go Gold</h3>
+                <p style={{color:C.primaryContainer,fontSize:12,marginBottom:12}}>Unlock unlimited messages & contacts.</p>
+                <Btn onClick={()=>onNavigate("membership")} style={{background:C.primary,color:"#fff",borderRadius:10,height:38,width:"100%",fontSize:12,fontWeight:700}}>View Plans →</Btn>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+      <BottomNav onNavigate={onNavigate} active="dashboard"/>
+    </div>
+  );
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────
+function SearchScreen({onNavigate,liked,setLiked,toast}){
+  const mob=useIsMobile();
+  const[q,setQ]=useState("");const[showF,setShowF]=useState(false);const[view,setView]=useState("grid");const[ageMax,setAgeMax]=useState(35);const[loc,setLoc]=useState("Any");
+  const filtered=PROFILES.filter(p=>{
+    if(q&&!p.name.toLowerCase().includes(q.toLowerCase())&&!p.job.toLowerCase().includes(q.toLowerCase())&&!p.loc.toLowerCase().includes(q.toLowerCase()))return false;
+    if(p.age>ageMax)return false;
+    if(loc!=="Any"&&!p.loc.toLowerCase().includes(loc.toLowerCase()))return false;
+    return true;
+  });
+  return(
+    <div style={{background:C.surface,minHeight:"100vh",paddingBottom:mob?80:20}}>
+      <AppHeader onNavigate={onNavigate} active="search"/>
+      <main style={{maxWidth:1200,margin:"0 auto",padding:mob?"14px 14px":"24px 28px"}}>
+        <h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?22:30,fontWeight:700,marginBottom:16}}>Search & Discover</h1>
+        {/* Search bar */}
+        <div style={{display:"flex",gap:8,marginBottom:12}}>
+          <div style={{flex:1,background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:12,display:"flex",alignItems:"center",padding:"0 12px",gap:7,boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <Icon name="search" color={C.outline} size={19}/>
+            <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Name, profession, location…" style={{border:"none",outline:"none",background:"transparent",flex:1,fontSize:14,color:C.onSurface,height:46}}/>
+            {q&&<Btn onClick={()=>setQ("")} style={{color:C.outline}}><Icon name="close" size={16}/></Btn>}
+          </div>
+          <Btn onClick={()=>setShowF(!showF)} style={{background:showF?C.primary:C.surfaceContainerHigh,color:showF?"#fff":C.onSurface,borderRadius:12,height:46,padding:"0 14px",display:"flex",alignItems:"center",gap:5,fontWeight:600,fontSize:13,flexShrink:0}}>
+            <Icon name="tune" size={17}/>
+            {!mob&&"Filters"}
+          </Btn>
+          <div style={{display:"flex",background:C.surfaceContainerHigh,borderRadius:12,overflow:"hidden",flexShrink:0}}>
+            {[["grid_view","grid"],["view_list","list"]].map(([ic,v])=>(
+              <Btn key={v} onClick={()=>setView(v)} style={{width:46,height:46,background:view===v?"#fff":"transparent",color:view===v?C.primary:C.outline,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={ic} size={19}/></Btn>
+            ))}
+          </div>
+        </div>
+        {/* Filter panel */}
+        {showF&&(
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"18px",marginBottom:14,boxShadow:"0 4px 16px rgba(0,0,0,0.06)"}}>
+            <div style={{display:"grid",gridTemplateColumns:mob?"1fr 1fr":"repeat(4,1fr)",gap:14}}>
+              <div>
+                <label style={{color:C.onSurfaceVariant,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:5}}>Max Age: {ageMax}</label>
+                <input type="range" min={20} max={45} value={ageMax} onChange={e=>setAgeMax(+e.target.value)} style={{width:"100%",accentColor:C.gold}}/>
+              </div>
+              {[["Location",["Any","Canada","UK","India","USA"],loc,setLoc],["Profession",["Any","Doctor","Engineer","Business","Finance"],"Any",()=>{}],["Clan",["Any Clan","Sandhu","Gill","Dhillon","Brar"],"Any",()=>{}]].map(([lbl,opts,val,setter])=>(
+                <div key={lbl}>
+                  <label style={{color:C.onSurfaceVariant,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",display:"block",marginBottom:5}}>{lbl}</label>
+                  <select value={val} onChange={e=>setter(e.target.value)} style={{width:"100%",border:`1px solid ${C.outlineVariant}`,borderRadius:8,padding:"8px 10px",color:C.onSurface,fontSize:13,outline:"none",background:"#fff"}}>
+                    {opts.map(o=><option key={o}>{o}</option>)}
+                  </select>
+                </div>
+              ))}
+            </div>
+            <div style={{display:"flex",gap:8,marginTop:12}}>
+              <Btn style={{background:C.primary,color:"#fff",borderRadius:8,height:36,padding:"0 20px",fontSize:12,fontWeight:700}}>Apply</Btn>
+              <Btn onClick={()=>{setAgeMax(35);setLoc("Any");}} style={{border:`1px solid ${C.outlineVariant}`,borderRadius:8,height:36,padding:"0 16px",fontSize:12,color:C.onSurface,fontWeight:600}}>Reset</Btn>
+            </div>
+          </div>
+        )}
+        <p style={{color:C.onSurfaceVariant,fontSize:13,marginBottom:14}}><strong style={{color:C.primary}}>{filtered.length}</strong> profiles found</p>
+        {view==="grid"?(
+          <div style={{display:"grid",gridTemplateColumns:mob?"1fr 1fr":"repeat(auto-fill,minmax(240px,1fr))",gap:mob?10:16}}>
+            {filtered.map(p=><ProfileCard key={p.id} profile={p} liked={liked} setLiked={setLiked} onNavigate={onNavigate} toast={toast}/>)}
+          </div>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:9}}>
+            {filtered.map(p=>(
+              <div key={p.id} onClick={()=>onNavigate("profile-detail",p)} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:14,overflow:"hidden",cursor:"pointer",display:"flex",boxShadow:"0 2px 6px rgba(0,0,0,0.04)"}} className="active:bg-gray-50 transition-all">
+                <img src={p.img} alt="" style={{width:mob?80:96,height:mob?80:96,objectFit:"cover",flexShrink:0}}/>
+                <div style={{padding:"10px 12px",flex:1,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
+                  <div style={{minWidth:0}}>
+                    <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:15,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{p.name}, {p.age}</h3>
+                    <p style={{color:C.onSurfaceVariant,fontSize:11,marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{p.job} · {p.loc}</p>
+                    <div style={{display:"flex",gap:5,marginTop:6,flexWrap:"wrap"}}>{p.verified&&<VBadge/>}<span style={{background:C.secondaryFixed,color:C.primary,borderRadius:999,padding:"1px 7px",fontSize:10,fontWeight:700}}>{p.match}%</span></div>
+                  </div>
+                  <div style={{display:"flex",gap:5,flexShrink:0}}>
+                    <Btn onClick={e=>{e.stopPropagation();setLiked(l=>liked.includes(p.id)?l.filter(i=>i!==p.id):[...l,p.id]);if(!liked.includes(p.id))toast?.(`💛 Liked ${p.name.split(" ")[0]}!`);}} style={{width:34,height:34,borderRadius:"50%",border:`1px solid ${liked.includes(p.id)?C.error:C.outlineVariant}`,color:liked.includes(p.id)?C.error:C.outline,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="favorite" size={16} fill={liked.includes(p.id)?1:0}/></Btn>
+                    <Btn onClick={e=>{e.stopPropagation();onNavigate("chat-detail",CHATS[0]);}} style={{width:34,height:34,borderRadius:"50%",background:C.primary,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="chat_bubble" size={14}/></Btn>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+      <BottomNav onNavigate={onNavigate} active="search"/>
+    </div>
+  );
+}
+
+// ── PROFILE DETAIL ────────────────────────────────────────────────────
+function ProfileDetailScreen({profile,onNavigate,liked,setLiked,toast}){
+  const mob=useIsMobile();
+  const p=profile||PROFILES[4];
+  const isLiked=liked.includes(p.id);
+  const toggle=()=>{setLiked(l=>isLiked?l.filter(i=>i!==p.id):[...l,p.id]);if(!isLiked)toast?.(`💛 Liked ${p.name.split(" ")[0]}!`);};
+  return(
+    <div style={{background:C.surface,minHeight:"100vh",paddingBottom:100}}>
+      <header style={{background:"rgba(252,249,248,0.97)",backdropFilter:"blur(16px)",borderBottom:`1px solid ${C.outlineVariant}`,position:"sticky",top:0,zIndex:50,display:"flex",justifyContent:"space-between",alignItems:"center",padding:mob?"0 12px":"0 16px",height:mob?54:62}}>
+        <Btn onClick={()=>onNavigate("back")} style={{width:38,height:38,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}} className="hover:bg-gray-100"><Icon name="arrow_back" color={C.primary}/></Btn>
+        <span style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?15:17,fontWeight:700,flex:1,textAlign:"center",padding:"0 8px",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.name}</span>
+        <Btn style={{width:38,height:38,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}} className="hover:bg-gray-100"><Icon name="more_vert" color={C.primary}/></Btn>
+      </header>
+      <div style={{maxWidth:520,margin:"0 auto"}}>
+        {/* Photo */}
+        <div style={{position:"relative",aspectRatio:mob?"3/4":"3/4",overflow:"hidden"}}>
+          <img src={p.img} alt={p.name} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+          <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,rgba(42,0,2,0.92) 0%,rgba(42,0,2,0.1) 55%,transparent 100%)"}}/>
+          {p.verified&&<div style={{position:"absolute",top:14,left:14}}><VBadge/></div>}
+          <div style={{position:"absolute",bottom:mob?16:20,left:mob?14:20,right:mob?14:20,display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:8}}>
+            <div style={{minWidth:0}}>
+              <h2 style={{color:"#fff",fontSize:mob?20:24,fontFamily:"'Playfair Display',serif",fontWeight:700}}>{p.name}, {p.age}</h2>
+              <p style={{color:"rgba(255,255,255,0.75)",fontSize:12,marginTop:3,display:"flex",alignItems:"center",gap:4}}><Icon name="work" size={12}/>{p.job}</p>
+              <p style={{color:"rgba(255,255,255,0.6)",fontSize:11,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Icon name="location_on" size={11}/>{p.loc}</p>
+            </div>
+            <div style={{background:"rgba(255,255,255,0.14)",backdropFilter:"blur(8px)",borderRadius:12,padding:"7px 11px",textAlign:"center",border:"1px solid rgba(255,255,255,0.2)",flexShrink:0}}>
+              <p style={{color:C.secondaryFixed,fontSize:mob?18:20,fontWeight:700,fontFamily:"'Playfair Display',serif"}}>{p.match}%</p>
+              <p style={{color:"rgba(255,255,255,0.65)",fontSize:9,textTransform:"uppercase"}}>Match</p>
+            </div>
+          </div>
+        </div>
+        {/* Quick stats */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,padding:"0 12px",marginTop:-32,position:"relative",zIndex:10}}>
+          {[["height","Height",p.height||"5'6\""],["school","Edu",(p.edu||"Graduate").split(" ")[0]],["volunteer_activism","Faith","Sikh"],["family_history","Family",p.family||"Joint"]].map(([ic,l,v])=>(
+            <div key={l} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:12,padding:"10px 6px",textAlign:"center",boxShadow:"0 4px 14px rgba(0,0,0,0.09)"}}>
+              <Icon name={ic} size={18} color={C.primary}/><p style={{color:C.onSurfaceVariant,fontSize:8,textTransform:"uppercase",marginTop:3,letterSpacing:"0.05em"}}>{l}</p><p style={{color:C.primary,fontWeight:700,fontSize:11,marginTop:1}}>{v}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{padding:mob?"12px":"16px"}}>
+          {/* About */}
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",marginBottom:10,boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:10,display:"flex",alignItems:"center",gap:6}}><Icon name="person" size={16} color={C.primary}/>About Me</h3>
+            <p style={{color:C.onSurfaceVariant,fontSize:13,lineHeight:1.7}}>{p.bio}</p>
+          </div>
+          {/* Details */}
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",marginBottom:10,boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:12,display:"flex",alignItems:"center",gap:6}}><Icon name="info" size={16} color={C.primary}/>Details</h3>
+            {[["Profession",p.job],["Education",p.edu||"Graduate"],["Location",p.loc],["Hometown",p.hometown||"Punjab"],["Income",p.income||"N/A"],["Clan",p.clan]].map(([k,v])=>(
+              <div key={k} style={{display:"flex",justifyContent:"space-between",borderBottom:`1px solid ${C.surfaceContainerHighest}`,paddingBottom:8,marginBottom:8}}>
+                <span style={{color:C.onSurfaceVariant,fontSize:13}}>{k}</span>
+                <span style={{color:C.primary,fontWeight:600,fontSize:13,textAlign:"right",maxWidth:"58%"}}>{v}</span>
+              </div>
+            ))}
+          </div>
+          {/* Lifestyle */}
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",marginBottom:10,boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:10,display:"flex",alignItems:"center",gap:6}}><Icon name="nightlife" size={16} color={C.primary}/>Lifestyle</h3>
+            <div style={{display:"flex",flexWrap:"wrap",gap:7}}>{p.tags.map(t=><span key={t} style={{background:C.tertiaryFixed,color:"#1e1b14",borderRadius:999,padding:"6px 13px",fontSize:12,fontWeight:500}}>{t}</span>)}</div>
+          </div>
+          {/* Upgrade CTA */}
+          <div style={{background:goldGrad,borderRadius:16,padding:"20px",textAlign:"center",boxShadow:"0 4px 20px rgba(184,134,11,0.3)"}}>
+            <Icon name="lock" size={24} color={C.primary}/>
+            <h4 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:17,fontWeight:700,margin:"7px 0 4px"}}>Unlock Full Details</h4>
+            <p style={{color:C.primaryContainer,fontSize:12,marginBottom:14}}>View contact number & family info.</p>
+            <Btn onClick={()=>onNavigate("membership")} style={{background:C.primary,color:"#fff",borderRadius:999,padding:"9px 24px",fontSize:13,fontWeight:700}}>Upgrade to Gold →</Btn>
+          </div>
+        </div>
+      </div>
+      {/* Bottom bar */}
+      <div style={{position:"fixed",bottom:0,left:0,right:0,background:"rgba(255,255,255,0.97)",backdropFilter:"blur(16px)",borderTop:`2px solid rgba(184,134,11,0.2)`,padding:mob?"10px 14px calc(10px + env(safe-area-inset-bottom,0px))":"12px 18px",zIndex:50,display:"flex",gap:10}}>
+        <Btn onClick={toggle} style={{flex:1,height:48,border:`2px solid ${isLiked?C.error:C.outlineVariant}`,borderRadius:12,color:isLiked?C.error:C.onSurfaceVariant,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:6,background:isLiked?"#fff5f5":"transparent",fontSize:13}}>
+          <Icon name="favorite" size={18} fill={isLiked?1:0}/>{isLiked?"Liked":"Interest"}
+        </Btn>
+        <Btn onClick={()=>onNavigate("chat-detail",CHATS[0])} style={{flex:1,height:48,background:C.primary,borderRadius:12,color:"#fff",fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:6,boxShadow:"0 4px 14px rgba(42,0,2,0.3)",fontSize:13}}>
+          <Icon name="chat_bubble" size={16}/>Message
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────────────
+function NotificationsScreen({onNavigate}){
+  const mob=useIsMobile();
+  const[notifs,setNotifs]=useState(NOTIFS);
+  const unread=notifs.filter(n=>n.unread).length;
+  return(
+    <div style={{background:C.surface,minHeight:"100vh",paddingBottom:mob?80:20}}>
+      <AppHeader onNavigate={onNavigate} active="notifications"/>
+      <main style={{maxWidth:640,margin:"0 auto",padding:mob?"14px 14px":"24px 16px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?22:26,fontWeight:700,display:"flex",alignItems:"center",gap:7}}>
+            Notifications
+            {unread>0&&<span style={{background:C.error,color:"#fff",borderRadius:"50%",width:22,height:22,fontSize:12,fontWeight:700,display:"inline-flex",alignItems:"center",justifyContent:"center"}}>{unread}</span>}
+          </h1>
+          {unread>0&&<Btn onClick={()=>setNotifs(n=>n.map(x=>({...x,unread:false})))} style={{color:C.secondary,fontSize:12,fontWeight:600}} className="hover:underline">Mark all read</Btn>}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:7}}>
+          {notifs.map(n=>(
+            <div key={n.id} style={{background:n.unread?"#fff":C.surfaceContainerLow,border:`1px solid ${n.unread?C.outlineVariant:"transparent"}`,borderRadius:14,padding:"12px 13px",display:"flex",alignItems:"flex-start",gap:11,boxShadow:n.unread?"0 2px 8px rgba(0,0,0,0.06)":"none"}}>
+              <div style={{width:38,height:38,borderRadius:"50%",background:n.bg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={n.icon} size={18} color={n.color} fill={1}/></div>
+              <div style={{flex:1}}><p style={{color:C.onSurface,fontSize:13,lineHeight:1.5,fontWeight:n.unread?600:400}}>{n.text}</p><p style={{color:C.outline,fontSize:11,marginTop:3}}>{n.time}</p></div>
+              {n.unread&&<div style={{width:8,height:8,borderRadius:"50%",background:C.error,flexShrink:0,marginTop:5}}/>}
+              <Btn onClick={()=>setNotifs(ns=>ns.filter(x=>x.id!==n.id))} style={{color:C.outline,flexShrink:0}} className="hover:text-red-500"><Icon name="close" size={15}/></Btn>
+            </div>
+          ))}
+          {notifs.length===0&&<div style={{textAlign:"center",padding:"60px 20px"}}><Icon name="notifications_off" size={52} color={C.outline}/><p style={{color:C.onSurfaceVariant,marginTop:12}}>All caught up!</p></div>}
+        </div>
+      </main>
+      <BottomNav onNavigate={onNavigate} active="notifications"/>
+    </div>
+  );
+}
+
+// ── CHAT LIST ─────────────────────────────────────────────────────────
+function ChatListScreen({onNavigate}){
+  const mob=useIsMobile();
+  const[q,setQ]=useState("");
+  const filtered=CHATS.filter(c=>!q||c.name.toLowerCase().includes(q.toLowerCase()));
+  return(
+    <div style={{background:C.surface,minHeight:"100vh",paddingBottom:mob?80:20}}>
+      <AppHeader onNavigate={onNavigate} active="chat-list"/>
+      <main style={{maxWidth:640,margin:"0 auto",padding:mob?"14px 14px":"24px 16px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?22:26,fontWeight:700}}>Messages</h1>
+          <Btn style={{width:36,height:36,borderRadius:"50%",background:C.surfaceContainerHigh,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="edit" size={17} color={C.primary}/></Btn>
+        </div>
+        <div style={{background:C.surfaceContainerLow,border:`1px solid ${C.outlineVariant}`,borderRadius:11,display:"flex",alignItems:"center",padding:"0 13px",gap:7,marginBottom:16,height:42}}>
+          <Icon name="search" size={17} color={C.outline}/>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search conversations…" style={{border:"none",outline:"none",background:"transparent",flex:1,fontSize:13,color:C.onSurface}}/>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:4}}>
+          {filtered.map(c=>(
+            <Btn key={c.id} onClick={()=>onNavigate("chat-detail",c)} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:14,width:"100%",textAlign:"left",padding:"12px 13px",display:"flex",alignItems:"center",gap:12}} className="active:bg-gray-50 transition-colors">
+              <div style={{position:"relative",flexShrink:0}}>
+                <img src={c.img} alt={c.name} style={{width:50,height:50,borderRadius:"50%",objectFit:"cover",border:`2px solid ${C.gold}`}}/>
+                {c.online&&<span style={{position:"absolute",bottom:1,right:1,width:11,height:11,borderRadius:"50%",background:"#22c55e",border:"2px solid #fff"}}/>}
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
+                  <span style={{color:C.onSurface,fontSize:14,fontWeight:c.unread?700:500}}>{c.name}</span>
+                  <span style={{color:C.outline,fontSize:11,flexShrink:0,marginLeft:8}}>{c.time}</span>
+                </div>
+                <p style={{color:c.unread?C.onSurface:C.onSurfaceVariant,fontSize:12,marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:c.unread?600:400}}>{c.lastMsg}</p>
+              </div>
+              {c.unread>0&&<span style={{background:C.primary,color:"#fff",borderRadius:"50%",width:20,height:20,fontSize:11,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{c.unread}</span>}
+            </Btn>
+          ))}
+        </div>
+        <div style={{textAlign:"center",marginTop:24}}>
+          <p style={{color:C.onSurfaceVariant,fontSize:13,marginBottom:10}}>Start a new conversation</p>
+          <Btn onClick={()=>onNavigate("search")} style={{background:C.primary,color:"#fff",borderRadius:999,padding:"10px 26px",fontSize:13,fontWeight:700,display:"inline-flex",alignItems:"center",gap:7}}><Icon name="search" size={15}/>Browse Profiles</Btn>
+        </div>
+      </main>
+      <BottomNav onNavigate={onNavigate} active="chat-list"/>
+    </div>
+  );
+}
+
+// ── CHAT DETAIL ───────────────────────────────────────────────────────
+function ChatDetailScreen({chat,onNavigate}){
+  const mob=useIsMobile();
+  const c=chat||CHATS[0];
+  const[msgs,setMsgs]=useState([
+    {id:1,from:"them",text:"Sat Sri Akal! 🙏",time:"10:28 AM"},
+    {id:2,from:"me",text:"Sat Sri Akal! Thanks for connecting.",time:"10:30 AM"},
+    {id:3,from:"them",text:"I came across your profile and felt it really aligned with what I'm looking for.",time:"10:31 AM"},
+    {id:4,from:"me",text:"That's really kind — I felt the same!",time:"10:32 AM"},
+    {id:5,from:"them",text:"Looking forward to knowing you better 😉",time:"10:34 AM"},
+  ]);
+  const[input,setInput]=useState("");const[typing,setTyping]=useState(false);
+  const bottomRef=useRef(null);
+  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[msgs]);
+  const send=()=>{
+    if(!input.trim())return;
+    const txt=input;setInput("");
+    setMsgs(m=>[...m,{id:Date.now(),from:"me",text:txt,time:"Just now"}]);
+    setTyping(true);
+    setTimeout(()=>{setTyping(false);setMsgs(m=>[...m,{id:Date.now()+1,from:"them",text:"That's wonderful! I'd love to know more about you and your family. 😊",time:"Just now"}]);},2000);
+  };
+  const quick=["Tell me about yourself 😊","What are your interests?","Would you like to speak on call?"];
+  return(
+    <div style={{background:C.surface,height:"100vh",display:"flex",flexDirection:"column"}}>
+      <header style={{background:"rgba(252,249,248,0.97)",backdropFilter:"blur(16px)",borderBottom:`1px solid ${C.outlineVariant}`,display:"flex",alignItems:"center",padding:mob?"8px 12px":"10px 14px",gap:9,flexShrink:0}}>
+        <Btn onClick={()=>onNavigate("back")} style={{width:36,height:36,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}} className="hover:bg-gray-100"><Icon name="arrow_back" color={C.primary}/></Btn>
+        <div style={{display:"flex",alignItems:"center",gap:8,flex:1}}>
+          <div style={{position:"relative"}}>
+            <img src={c.img} alt="" style={{width:38,height:38,borderRadius:"50%",objectFit:"cover",border:`2px solid ${C.gold}`}}/>
+            {c.online&&<span style={{position:"absolute",bottom:0,right:0,width:10,height:10,background:"#22c55e",borderRadius:"50%",border:"2px solid #fff"}}/>}
+          </div>
+          <div>
+            <p style={{color:C.primary,fontWeight:700,fontFamily:"'Playfair Display',serif",fontSize:mob?14:15}}>{c.name}</p>
+            <p style={{color:typing?"#22c55e":c.online?"#22c55e":C.outline,fontSize:11,fontWeight:typing||c.online?600:400}}>{typing?"typing...":c.online?"Online":"Offline"}</p>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:2}}>{["call","videocam","more_vert"].map(ic=><Btn key={ic} style={{width:34,height:34,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}} className="hover:bg-gray-100"><Icon name={ic} color={C.primary} size={20}/></Btn>)}</div>
+      </header>
+
+      {/* Messages */}
+      <div style={{flex:1,overflowY:"auto",padding:"12px",background:C.surfaceContainerLow,display:"flex",flexDirection:"column",gap:8}}>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:4}}><span style={{background:C.surfaceContainer,color:C.onSurfaceVariant,fontSize:10,borderRadius:999,padding:"3px 11px"}}>Today</span></div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:6}}>
+          <div style={{background:"rgba(184,134,11,0.1)",border:`1px solid rgba(184,134,11,0.25)`,borderRadius:10,padding:"6px 13px",display:"flex",alignItems:"center",gap:6}}>
+            <Icon name="workspace_premium" size={12} color={C.gold} fill={1}/><p style={{color:C.onSurfaceVariant,fontSize:11,fontWeight:600}}>You matched! Start the conversation.</p>
+          </div>
+        </div>
+        {msgs.map(m=>(
+          <div key={m.id} style={{display:"flex",justifyContent:m.from==="me"?"flex-end":"flex-start",gap:6,alignItems:"flex-end"}}>
+            {m.from==="them"&&<img src={c.img} alt="" style={{width:24,height:24,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>}
+            <div style={{background:m.from==="me"?burGrad:"rgba(255,255,255,0.97)",color:m.from==="me"?"#fff":C.onSurface,borderRadius:m.from==="me"?"16px 16px 4px 16px":"16px 16px 16px 4px",padding:"9px 13px",maxWidth:mob?"78%":"70%",boxShadow:m.from==="me"?"0 2px 10px rgba(42,0,2,0.22)":"0 1px 4px rgba(0,0,0,0.08)"}}>
+              <p style={{fontSize:13,lineHeight:1.5}}>{m.text}</p>
+              <div style={{display:"flex",justifyContent:"flex-end",alignItems:"center",gap:3,marginTop:3}}>
+                <span style={{fontSize:10,opacity:0.6}}>{m.time}</span>
+                {m.from==="me"&&<Icon name="done_all" size={11} fill={1}/>}
+              </div>
+            </div>
+          </div>
+        ))}
+        {typing&&(
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <img src={c.img} alt="" style={{width:24,height:24,borderRadius:"50%",objectFit:"cover"}}/>
+            <div style={{background:"rgba(255,255,255,0.97)",borderRadius:"16px 16px 16px 4px",padding:"10px 14px",boxShadow:"0 1px 4px rgba(0,0,0,0.08)",display:"flex",gap:4,alignItems:"center"}}>
+              {[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:C.outline,animation:`bounce ${0.6+i*0.15}s infinite`}}/>)}
+            </div>
+          </div>
+        )}
+        <div ref={bottomRef}/>
+      </div>
+
+      {/* Quick replies */}
+      {msgs.length<6&&(
+        <div style={{background:"rgba(252,249,248,0.97)",borderTop:`1px solid ${C.outlineVariant}`,padding:"7px 10px",display:"flex",gap:7,overflowX:"auto",flexShrink:0}}>
+          {quick.map(r=><Btn key={r} onClick={()=>setInput(r)} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:999,padding:"5px 12px",fontSize:12,color:C.onSurface,fontWeight:500,whiteSpace:"nowrap",flexShrink:0}}>{r}</Btn>)}
+        </div>
+      )}
+
+      {/* Input */}
+      <div style={{background:"rgba(252,249,248,0.97)",borderTop:`1px solid ${C.outlineVariant}`,padding:mob?"8px 10px calc(8px + env(safe-area-inset-bottom,0px))":"10px 12px",flexShrink:0}}>
+        <div style={{display:"flex",gap:7,alignItems:"center"}}>
+          <Btn style={{width:34,height:34,borderRadius:"50%",background:C.surfaceContainerHigh,display:"flex",alignItems:"center",justifyContent:"center",color:C.primary,flexShrink:0}}><Icon name="attach_file" size={17}/></Btn>
+          <div style={{flex:1,background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:22,display:"flex",alignItems:"center",padding:"0 13px",gap:6}}>
+            <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()} placeholder="Type a message…" style={{flex:1,border:"none",outline:"none",background:"transparent",fontSize:14,height:40,color:C.onSurface}}/>
+            <Icon name="sentiment_satisfied" size={18} color={C.outline}/>
+          </div>
+          <Btn onClick={send} style={{width:42,height:42,background:input.trim()?C.primary:C.surfaceContainerHighest,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",color:input.trim()?"#fff":C.outline,boxShadow:input.trim()?"0 4px 14px rgba(42,0,2,0.3)":"none",transition:"all 0.2s",flexShrink:0}}><Icon name="send" size={18} fill={1}/></Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── MEMBERSHIP ────────────────────────────────────────────────────────
+function MembershipScreen({onNavigate,toast}){
+  const mob=useIsMobile();
+  const[sel,setSel]=useState("gold");const[billing,setBilling]=useState("yearly");
+  const plans={
+    silver:{name:"Silver",m:0,y:0,ic:"star_outline",c:"#64748b",bg:C.surface,border:`1px solid ${C.outlineVariant}`,nc:C.primary,pc:C.primary,fc:C.onSurface,btnBg:C.surfaceContainerHighest,btnC:C.onSurface,features:["View profiles","5 interests/day","Basic search","Email support"]},
+    gold:{name:"Gold",m:2499,y:14999,ic:"star",c:C.gold,bg:C.surface,border:`2px solid ${C.secondaryFixed}`,nc:C.primary,pc:C.primary,fc:C.onSurface,btnBg:goldGrad,btnC:C.primary,badge:<GoldBadge text="POPULAR"/>,features:["Unlimited messages","View contacts","Advanced search","Priority support","Profile boost"]},
+    platinum:{name:"Platinum",m:4999,y:29999,ic:"stars",c:C.secondaryFixed,bg:C.primary,border:"none",nc:C.secondaryFixed,pc:"#fff",fc:"rgba(255,255,255,0.85)",btnBg:C.secondaryFixed,btnC:C.primary,badge:<span style={{border:`1px solid ${C.secondaryFixed}`,color:C.secondaryFixed,borderRadius:999,padding:"3px 10px",fontSize:11,fontWeight:700}}>ELITE</span>,features:["All Gold features","Dedicated Manager","3 family intros/month","Background report","Concierge matchmaking"]},
+  };
+  return(
+    <div style={{background:C.surface,minHeight:"100vh",paddingBottom:mob?80:20}}>
+      <AppHeader onNavigate={onNavigate} active="membership"/>
+      <main style={{maxWidth:960,margin:"0 auto",padding:mob?"14px 14px":"32px 24px"}}>
+        <div style={{textAlign:"center",marginBottom:24}}>
+          <Icon name="workspace_premium" size={mob?44:50} color={C.gold} fill={1}/>
+          <h1 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?24:34,fontWeight:700,marginTop:7}}>Premium Plans</h1>
+          <p style={{color:C.onSurfaceVariant,fontSize:13,marginTop:6}}>Accelerate your search with exclusive benefits.</p>
+          <div style={{display:"inline-flex",background:C.surfaceContainerHigh,borderRadius:999,padding:3,gap:0,marginTop:16}}>
+            {[["monthly","Monthly"],["yearly","Save 40% · Yearly"]].map(([k,l])=>(
+              <Btn key={k} onClick={()=>setBilling(k)} style={{background:billing===k?"#fff":"transparent",color:billing===k?C.primary:C.onSurfaceVariant,borderRadius:999,padding:mob?"6px 14px":"7px 20px",fontSize:mob?12:13,fontWeight:600,boxShadow:billing===k?"0 2px 8px rgba(0,0,0,0.1)":"none",transition:"all 0.2s"}}>{l}</Btn>
+            ))}
+          </div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(3,1fr)",gap:mob?12:16,marginBottom:24}}>
+          {Object.entries(plans).map(([key,pl])=>(
+            <div key={key} onClick={()=>setSel(key)} style={{background:pl.bg,border:sel===key?`3px solid ${C.gold}`:pl.border,borderRadius:20,padding:mob?"18px 16px":"24px 20px",display:"flex",flexDirection:"column",cursor:"pointer",boxShadow:sel===key?"0 0 0 3px rgba(184,134,11,0.15)":"0 2px 8px rgba(0,0,0,0.04)",transition:"all 0.2s"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                <div style={{width:36,height:36,borderRadius:"50%",background:`${pl.c}20`,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={pl.ic} size={19} color={pl.c} fill={1}/></div>
+                {pl.badge||null}
+              </div>
+              <h3 style={{color:pl.nc,fontFamily:"'Playfair Display',serif",fontSize:20,fontWeight:700,marginTop:10}}>{pl.name}</h3>
+              <p style={{color:pl.pc,fontSize:mob?24:28,fontWeight:700,margin:"6px 0"}}>{billing==="yearly"?`₹${pl.y.toLocaleString()}`:`₹${pl.m.toLocaleString()}`}<span style={{fontSize:12,opacity:0.6,fontWeight:400}}>{pl[billing==="yearly"?"y":"m"]===0?" Free":billing==="yearly"?" /yr":" /mo"}</span></p>
+              <ul style={{flex:1,display:"flex",flexDirection:"column",gap:8,margin:"12px 0"}}>
+                {pl.features.map(f=><li key={f} style={{display:"flex",alignItems:"center",gap:7}}><Icon name="check_circle" size={14} color={key==="platinum"?C.secondaryFixed:C.secondary} fill={1}/><span style={{color:pl.fc,fontSize:12}}>{f}</span></li>)}
+              </ul>
+              <Btn onClick={()=>{if(key!=="silver")toast?.(`✅ ${pl.name} plan selected!`);}} style={{background:pl.btnBg,color:pl.btnC,borderRadius:11,height:42,width:"100%",fontSize:13,fontWeight:700,boxShadow:key==="gold"?"0 4px 14px rgba(184,134,11,0.3)":"none"}}>
+                {key==="silver"?"Current Plan":`Get ${pl.name}`}
+              </Btn>
+            </div>
+          ))}
+        </div>
+        {/* Comparison table - desktop only */}
+        {!mob&&(
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:18,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <div style={{background:C.primary,padding:"13px 20px"}}><h2 style={{color:C.secondaryFixed,fontFamily:"'Playfair Display',serif",fontSize:17,fontWeight:700}}>Feature Comparison</h2></div>
+            <table style={{width:"100%",borderCollapse:"collapse"}}>
+              <thead><tr style={{background:C.surfaceContainerLow}}><th style={{padding:"10px 16px",textAlign:"left",color:C.onSurfaceVariant,fontSize:11,fontWeight:700,textTransform:"uppercase"}}>Feature</th>{["Silver","Gold","Platinum"].map(h=><th key={h} style={{padding:"10px 16px",textAlign:"center",color:C.onSurfaceVariant,fontSize:11,fontWeight:700,textTransform:"uppercase"}}>{h}</th>)}</tr></thead>
+              <tbody>
+                {[["Verified badge","✓","✓","✓"],["Send interests","5/day","∞","∞"],["Send messages","✗","✓","✓"],["View contacts","✗","✓","✓"],["Advanced search","✗","✓","✓"],["Profile boost","✗","✓","✓"],["Relationship Mgr","✗","✗","✓"],["Family intros","✗","✗","3/mo"]].map(([feat,...vals])=>(
+                  <tr key={feat} style={{borderBottom:`1px solid ${C.outlineVariant}`}} className="hover:bg-gray-50">
+                    <td style={{padding:"10px 16px",color:C.onSurface,fontSize:13}}>{feat}</td>
+                    {vals.map((v,i)=><td key={i} style={{padding:"10px 16px",textAlign:"center",fontWeight:700,fontSize:14,color:v==="✓"?C.success:v==="✗"?C.outlineVariant:C.gold}}>{v}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {/* Mobile feature comparison */}
+        {mob&&(
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:12}}>What's Included</h3>
+            {[["Unlimited messages","gold"],["View contact details","gold"],["Relationship Manager","platinum"],["3 family intros/month","platinum"],["Background report","platinum"]].map(([f,plan])=>(
+              <div key={f} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:`1px solid ${C.surfaceContainerHighest}`}}>
+                <Icon name="check_circle" size={16} color={plan==="gold"?C.gold:C.secondary} fill={1}/>
+                <span style={{color:C.onSurface,fontSize:13,flex:1}}>{f}</span>
+                <span style={{background:plan==="gold"?goldGrad:C.primary,color:plan==="gold"?C.primary:"#fff",borderRadius:999,padding:"2px 9px",fontSize:10,fontWeight:700}}>{plan==="gold"?"Gold+":"Platinum"}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(3,1fr)",gap:12,marginTop:20}}>
+          {[["security","Secure Payment","256-bit SSL"],["autorenew","Cancel Anytime","No questions asked"],["support_agent","24/7 Support","Always here"]].map(([ic,t,d])=>(
+            <div key={t} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:13,padding:"14px",textAlign:"center",boxShadow:"0 2px 8px rgba(0,0,0,0.04)",display:"flex",alignItems:"center",gap:10,justifyContent:"center"}}>
+              <Icon name={ic} size={22} color={C.secondary} fill={1}/>
+              <div style={{textAlign:"left"}}><p style={{color:C.primary,fontWeight:700,fontSize:13}}>{t}</p><p style={{color:C.onSurfaceVariant,fontSize:11}}>{d}</p></div>
+            </div>
+          ))}
+        </div>
+      </main>
+      <BottomNav onNavigate={onNavigate} active="membership"/>
+    </div>
+  );
+}
+
+// ── MY PROFILE ────────────────────────────────────────────────────────
+function MyProfileScreen({onNavigate,toast}){
+  const mob=useIsMobile();
+  const[tab,setTab]=useState("profile");const[editing,setEditing]=useState(false);
+  const[bio,setBio]=useState("Software engineer from Chandigarh seeking a life partner who values heritage, family, and ambition. I love travel, food, and cricket.");
+  return(
+    <div style={{background:C.surface,minHeight:"100vh",paddingBottom:mob?80:20}}>
+      <AppHeader onNavigate={onNavigate} active="profile"/>
+      <main style={{maxWidth:680,margin:"0 auto",padding:mob?"14px 14px":"24px 16px"}}>
+        {/* Tabs */}
+        <div style={{display:"flex",background:C.surfaceContainerHigh,borderRadius:11,padding:3,marginBottom:18}}>
+          {[["profile","Profile"],["preferences","Prefs"],["settings","Settings"]].map(([k,l])=>(
+            <Btn key={k} onClick={()=>setTab(k)} style={{flex:1,height:36,background:tab===k?"#fff":"transparent",color:tab===k?C.primary:C.onSurfaceVariant,borderRadius:8,fontSize:mob?12:13,fontWeight:600,boxShadow:tab===k?"0 1px 4px rgba(0,0,0,0.1)":"none",transition:"all 0.2s"}}>{l}</Btn>
+          ))}
+        </div>
+
+        {tab==="profile"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            {/* Hero */}
+            <div style={{background:burGrad,borderRadius:20,overflow:"hidden",position:"relative",padding:mob?"22px 18px":"28px 22px",textAlign:"center"}}>
+              <div style={{position:"relative",display:"inline-block",marginBottom:10}}>
+                <div style={{width:mob?80:90,height:mob?80:90,borderRadius:"50%",overflow:"hidden",border:`3px solid ${C.secondaryFixed}`,boxShadow:"0 4px 20px rgba(184,134,11,0.4)"}}><img src={AV.user} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></div>
+                <Btn style={{position:"absolute",bottom:-2,right:-2,width:24,height:24,borderRadius:"50%",background:C.secondaryFixed,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="edit" size={12} color={C.primary}/></Btn>
+              </div>
+              <h2 style={{fontFamily:"'Playfair Display',serif",color:"#fff",fontSize:mob?20:22,fontWeight:700}}>Arshdeep Singh</h2>
+              <p style={{color:"rgba(255,255,255,0.6)",fontSize:12,marginTop:3}}>Chandigarh · Software Engineer</p>
+              <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:10}}><VBadge/><GoldBadge text="Gold Member"/></div>
+              <div style={{marginTop:14,background:"rgba(255,255,255,0.1)",borderRadius:9,padding:"8px 14px"}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}><span style={{color:"rgba(255,255,255,0.7)",fontSize:11,fontWeight:600}}>Profile Strength</span><span style={{color:C.secondaryFixed,fontSize:11,fontWeight:700}}>85%</span></div>
+                <div style={{height:5,background:"rgba(255,255,255,0.15)",borderRadius:3}}><div style={{height:5,background:C.secondaryFixed,borderRadius:3,width:"85%"}}/></div>
+              </div>
+              <div style={{position:"absolute",inset:0,backgroundImage:"radial-gradient(rgba(254,214,91,0.06) 0.5px,transparent 0.5px)",backgroundSize:"13px 13px",pointerEvents:"none"}}/>
+            </div>
+            {/* Stats */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8}}>
+              {[{v:"12",l:"Likes",ic:"favorite",c:C.error},{v:"3",l:"Interests",ic:"person_add",c:C.secondary},{v:"5",l:"Views",ic:"visibility",c:"#0284c7"},{v:"2",l:"Matches",ic:"handshake",c:C.gold}].map(s=>(
+                <div key={s.l} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:13,padding:mob?"12px 8px":"14px 10px",textAlign:"center",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                  <Icon name={s.ic} size={18} color={s.c} fill={1}/>
+                  <p style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?20:22,fontWeight:700,marginTop:3}}>{s.v}</p>
+                  <p style={{color:C.onSurfaceVariant,fontSize:10}}>{s.l}</p>
+                </div>
+              ))}
+            </div>
+            {/* About */}
+            <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:9}}>
+                <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700}}>About Me</h3>
+                <Btn onClick={()=>{if(editing)toast?.("✅ Saved!");setEditing(!editing);}} style={{border:`1px solid ${C.outlineVariant}`,borderRadius:8,padding:"4px 12px",fontSize:11,fontWeight:600,color:editing?C.secondary:C.onSurfaceVariant}}>{editing?"Save":"Edit"}</Btn>
+              </div>
+              {editing?<textarea value={bio} onChange={e=>setBio(e.target.value)} style={{width:"100%",border:`1px solid ${C.outlineVariant}`,borderRadius:9,padding:"10px",color:C.onSurface,fontSize:13,resize:"none",outline:"none",height:90,lineHeight:1.6}}/>:<p style={{color:C.onSurfaceVariant,fontSize:13,lineHeight:1.7}}>{bio}</p>}
+            </div>
+            {/* Details */}
+            <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:12}}>Profile Details</h3>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:0}}>
+                {[["Age","28 years"],["Height","5'11\""],["Religion","Sikh"],["Clan","Sandhu"],["Hometown","Chandigarh"],["Education","B.Tech CS"],["Profession","Software Eng."],["Income","₹15-20 LPA"],["Family","Joint"],["Employer","Infosys"]].map(([k,v])=>(
+                  <div key={k} style={{borderBottom:`1px solid ${C.surfaceContainerHighest}`,padding:"8px 4px",display:"flex",flexDirection:"column",gap:1}}><span style={{color:C.outline,fontSize:9,textTransform:"uppercase",letterSpacing:"0.08em"}}>{k}</span><span style={{color:C.primary,fontWeight:600,fontSize:12}}>{v}</span></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab==="preferences"&&(
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"18px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:14}}>Partner Preferences</h3>
+            {[["Age Range","22 – 30 years"],["Height","5'2\" – 5'8\""],["Religion","Sikh"],["Location","Canada, UK, India"],["Education","Graduate+"],["Profession","Any"],["Diet","Vegetarian preferred"],["Family Type","Any"]].map(([k,v])=>(
+              <div key={k} style={{borderBottom:`1px solid ${C.outlineVariant}`,paddingBottom:10,marginBottom:10,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <span style={{color:C.onSurfaceVariant,fontSize:13}}>{k}</span>
+                <div style={{display:"flex",alignItems:"center",gap:6}}><span style={{color:C.primary,fontWeight:600,fontSize:13,textAlign:"right"}}>{v}</span><Btn style={{color:C.outline}}><Icon name="edit" size={13}/></Btn></div>
+              </div>
+            ))}
+            <Btn onClick={()=>toast?.("✅ Preferences saved!")} style={{background:C.primary,color:"#fff",borderRadius:11,height:44,width:"100%",fontSize:13,fontWeight:700,marginTop:6}}>Save Preferences</Btn>
+          </div>
+        )}
+
+        {tab==="settings"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:7}}>
+            {[{ic:"workspace_premium",l:"Manage Membership",s:"Gold · Expires Dec 2024",a:()=>onNavigate("membership")},
+              {ic:"notifications",l:"Notifications",s:"Push, email and SMS",a:()=>{}},
+              {ic:"visibility",l:"Privacy Settings",s:"Who can see your profile",a:()=>{}},
+              {ic:"security",l:"Account Security",s:"Password, 2FA",a:()=>{}},
+              {ic:"help",l:"Help & Support",s:"FAQs, live chat",a:()=>{}},
+              {ic:"star",l:"Rate the App",s:"Share your experience",a:()=>toast?.("⭐ Thanks!")},
+              {ic:"logout",l:"Log Out",s:"Sign out of all devices",a:()=>{toast?.("👋 Logged out");setTimeout(()=>onNavigate("landing"),900);},danger:true},
+            ].map(item=>(
+              <Btn key={item.l} onClick={item.a} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:14,width:"100%",padding:"13px 14px",textAlign:"left",display:"flex",alignItems:"center",gap:11,boxShadow:"0 1px 4px rgba(0,0,0,0.04)"}} className="active:bg-gray-50 transition-colors">
+                <div style={{width:38,height:38,borderRadius:10,background:item.danger?"#fee2e2":`${C.primary}0d`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={item.ic} size={18} color={item.danger?C.error:C.primary}/></div>
+                <div style={{flex:1}}><p style={{color:item.danger?C.error:C.onSurface,fontSize:13,fontWeight:600}}>{item.l}</p><p style={{color:C.outline,fontSize:11,marginTop:1}}>{item.s}</p></div>
+                {!item.danger&&<Icon name="chevron_right" size={16} color={C.outline}/>}
+              </Btn>
+            ))}
+          </div>
+        )}
+      </main>
+      <BottomNav onNavigate={onNavigate} active="profile"/>
+    </div>
+  );
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────
+function AdminScreen({onNavigate}){
+  const mob=useIsMobile();
+  const[tab,setTab]=useState("overview");
+  return(
+    <div style={{background:C.surfaceContainerLow,minHeight:"100vh"}}>
+      <header style={{background:C.primary,padding:mob?"0 14px":"0 28px",height:mob?54:62,display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:50}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}><Icon name="shield_person" size={18} color={C.secondaryFixed}/><span style={{fontFamily:"'Playfair Display',serif",color:C.secondaryFixed,fontSize:mob?16:19,fontWeight:700}}>Admin Portal</span></div>
+        <Btn onClick={()=>onNavigate("landing")} style={{border:"1px solid rgba(255,255,255,0.22)",color:"rgba(255,255,255,0.75)",borderRadius:8,padding:"5px 12px",fontSize:11,fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Icon name="logout" size={13}/>Exit</Btn>
+      </header>
+      <div style={{background:"#fff",borderBottom:`1px solid ${C.outlineVariant}`,padding:mob?"0 8px":"0 24px",display:"flex",overflowX:"auto"}}>
+        {[["overview","Dashboard"],["members","Members"],["pending","Pending"],["analytics","Analytics"],["revenue","Revenue"],["settings","Settings"]].map(([k,l])=>(
+          <Btn key={k} onClick={()=>setTab(k)} style={{padding:mob?"10px 12px":"12px 16px",borderBottom:`3px solid ${tab===k?C.gold:"transparent"}`,color:tab===k?C.primary:C.onSurfaceVariant,fontSize:mob?12:13,fontWeight:tab===k?700:500,whiteSpace:"nowrap",flexShrink:0}}>{l}</Btn>
+        ))}
+      </div>
+      <main style={{maxWidth:1200,margin:"0 auto",padding:mob?"14px 14px":"22px 28px"}}>
+        {tab==="overview"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:14}}>
+            <div style={{display:"grid",gridTemplateColumns:mob?"1fr 1fr":"repeat(4,1fr)",gap:mob?10:14}}>
+              {[{l:"Members",v:"12,847",ic:"group",c:C.secondary,tr:"+8%"},{l:"Pending",v:"234",ic:"pending_actions",c:C.error,tr:"! Action"},{l:"Revenue",v:"₹28.4L",ic:"currency_rupee",c:C.gold,tr:"+15%"},{l:"Matches",v:"1,203",ic:"favorite",c:"#e11d48",tr:"This year"}].map(s=>(
+                <div key={s.l} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:14,padding:mob?"14px":"18px",boxShadow:"0 2px 6px rgba(0,0,0,0.04)"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                    <div style={{width:34,height:34,borderRadius:9,background:`${s.c}16`,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={s.ic} size={17} color={s.c}/></div>
+                    <span style={{fontSize:10,color:s.tr.includes("!")?C.error:C.success,fontWeight:600,background:s.tr.includes("!")?`${C.error}13`:`${C.success}13`,borderRadius:999,padding:"2px 7px"}}>{s.tr}</span>
+                  </div>
+                  <p style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?22:26,fontWeight:700}}>{s.v}</p>
+                  <p style={{color:C.onSurfaceVariant,fontSize:11,marginTop:2}}>{s.l}</p>
+                </div>
+              ))}
+            </div>
+            <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700,marginBottom:12}}>Recent Activity</h3>
+              {[{ic:"person_add",txt:"Gurpreet Singh registered",t:"2h ago",c:C.secondary},{ic:"verified",txt:"Manpreet Kaur approved",t:"4h ago",c:C.success},{ic:"warning",txt:"Suspicious activity on #8821",t:"5h ago",c:C.error},{ic:"currency_rupee",txt:"Platinum plan — Harjit Sandhu ₹29,999",t:"6h ago",c:C.gold}].map(a=>(
+                <div key={a.txt} style={{display:"flex",alignItems:"center",gap:9,borderBottom:`1px solid ${C.outlineVariant}`,paddingBottom:9,marginBottom:9}}>
+                  <div style={{width:32,height:32,borderRadius:"50%",background:`${a.c}16`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={a.ic} size={16} color={a.c}/></div>
+                  <p style={{flex:1,color:C.onSurface,fontSize:12}}>{a.txt}</p>
+                  <span style={{color:C.outline,fontSize:10,flexShrink:0}}>{a.t}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {tab==="members"&&(
+          <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+            <div style={{padding:"13px 16px",borderBottom:`1px solid ${C.outlineVariant}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:16,fontWeight:700}}>Members</h3>
+              <Btn style={{background:C.primary,color:"#fff",borderRadius:8,padding:"6px 12px",fontSize:11,fontWeight:700,display:"flex",alignItems:"center",gap:4}}><Icon name="person_add" size={14}/>Add</Btn>
+            </div>
+            <div style={{overflowX:"auto"}}>
+              <table style={{width:"100%",borderCollapse:"collapse",minWidth:mob?400:600}}>
+                <thead style={{background:C.surfaceContainerLow}}>
+                  <tr>{["Name","Verified","Plan","Actions"].map(h=><th key={h} style={{padding:"9px 14px",textAlign:"left",color:C.onSurfaceVariant,fontSize:10,fontWeight:700,textTransform:"uppercase"}}>{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {PROFILES.map(p=>(
+                    <tr key={p.id} style={{borderBottom:`1px solid ${C.outlineVariant}`}} className="hover:bg-gray-50">
+                      <td style={{padding:"10px 14px"}}><div style={{display:"flex",alignItems:"center",gap:8}}><img src={p.img} alt="" style={{width:34,height:34,borderRadius:"50%",objectFit:"cover"}}/><div><p style={{color:C.onSurface,fontSize:12,fontWeight:600}}>{p.name}</p><p style={{color:C.outline,fontSize:10}}>{p.job}</p></div></div></td>
+                      <td style={{padding:"10px 14px"}}>{p.verified?<span style={{background:C.successBg,color:C.success,borderRadius:999,padding:"2px 8px",fontSize:10,fontWeight:700}}>✓ Verified</span>:<span style={{background:"#fef9c3",color:"#854d0e",borderRadius:999,padding:"2px 8px",fontSize:10,fontWeight:700}}>Pending</span>}</td>
+                      <td style={{padding:"10px 14px"}}><span style={{background:goldGrad,color:C.primary,borderRadius:999,padding:"2px 8px",fontSize:10,fontWeight:700}}>Gold</span></td>
+                      <td style={{padding:"10px 14px"}}><div style={{display:"flex",gap:7}}><Btn style={{color:C.secondary,fontSize:11,fontWeight:600}} className="hover:underline">Edit</Btn><Btn style={{color:C.error,fontSize:11,fontWeight:600}} className="hover:underline">Remove</Btn></div></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        {tab==="pending"&&(
+          <div>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?18:22,fontWeight:700,marginBottom:14}}>Pending Reviews <span style={{background:C.error,color:"#fff",borderRadius:"50%",width:22,height:22,fontSize:12,fontWeight:700,display:"inline-flex",alignItems:"center",justifyContent:"center",marginLeft:6}}>3</span></h3>
+            <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(auto-fill,minmax(280px,1fr))",gap:12}}>
+              {[{name:"Gurpreet Singh",age:29,loc:"Vancouver",date:"2h ago",img:AV.user,docs:["Aadhar","Selfie"]},{name:"Manpreet Kaur",age:25,loc:"Brampton",date:"4h ago",img:AV.harpreet,docs:["Passport","Selfie"]},{name:"Sukhjit Brar",age:31,loc:"London",date:"6h ago",img:AV.amrit,docs:["Licence","Selfie"]}].map(m=>(
+                <div key={m.name} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+                  <div style={{display:"flex",gap:11,alignItems:"center",marginBottom:11}}>
+                    <img src={m.img} alt="" style={{width:48,height:48,borderRadius:"50%",objectFit:"cover",border:`2px solid ${C.outlineVariant}`}}/>
+                    <div><p style={{color:C.onSurface,fontSize:14,fontWeight:700}}>{m.name}</p><p style={{color:C.onSurfaceVariant,fontSize:11,marginTop:1}}>{m.age} · {m.loc}</p><p style={{color:C.outline,fontSize:10,marginTop:1}}>{m.date}</p></div>
+                  </div>
+                  <div style={{background:C.surfaceContainerLow,borderRadius:8,padding:"8px 10px",marginBottom:11}}>
+                    <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{m.docs.map(d=><span key={d} style={{background:C.successBg,color:C.success,borderRadius:999,padding:"2px 8px",fontSize:10,fontWeight:600}}>{d} ✓</span>)}</div>
+                  </div>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+                    <Btn style={{background:C.successBg,color:C.success,borderRadius:8,height:36,fontWeight:700,fontSize:12}}>✓ Approve</Btn>
+                    <Btn style={{background:"#fee2e2",color:C.error,borderRadius:8,height:36,fontWeight:700,fontSize:12}}>✗ Reject</Btn>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {tab==="analytics"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:14}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?18:22,fontWeight:700}}>Analytics</h3>
+            <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"18px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <h4 style={{color:C.primary,fontWeight:700,fontSize:14,marginBottom:12}}>Monthly Registrations</h4>
+              <div style={{display:"flex",alignItems:"flex-end",gap:4,height:mob?80:110}}>
+                {[32,45,38,62,55,78,94,85,110,98,125,134].map((h,i)=>(
+                  <div key={i} style={{flex:1,background:i===11?C.primary:C.secondaryFixed,borderRadius:"3px 3px 0 0",height:`${(h/134)*100}%`,minHeight:4}}/>
+                ))}
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",marginTop:5,color:C.outline,fontSize:9}}>
+                {["J","F","M","A","M","J","J","A","S","O","N","D"].map(m=><span key={m}>{m}</span>)}
+              </div>
+            </div>
+            <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,padding:"18px",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <h4 style={{color:C.primary,fontWeight:700,fontSize:14,marginBottom:12}}>Members by Location</h4>
+              {[["Canada","38%",38],["India","31%",31],["UK","16%",16],["USA","9%",9],["Other","6%",6]].map(([l,pct,w])=>(
+                <div key={l} style={{marginBottom:10}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}><span style={{color:C.onSurface,fontSize:13}}>{l}</span><span style={{color:C.primary,fontWeight:700,fontSize:13}}>{pct}</span></div>
+                  <div style={{height:5,background:C.surfaceContainerHighest,borderRadius:3}}><div style={{height:5,background:C.secondaryFixed,borderRadius:3,width:`${w}%`}}/></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {tab==="revenue"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:14}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?18:22,fontWeight:700}}>Revenue</h3>
+            <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(3,1fr)",gap:12}}>
+              {[{l:"Total YTD",v:"₹2.8 Cr",c:C.secondary},{l:"Gold Plans",v:"1,847",c:C.gold},{l:"Platinum Plans",v:"234",c:C.primary}].map(r=>(
+                <div key={r.l} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:14,padding:"16px",boxShadow:"0 2px 6px rgba(0,0,0,0.04)"}}><p style={{color:C.onSurfaceVariant,fontSize:12}}>{r.l}</p><p style={{fontFamily:"'Playfair Display',serif",color:r.c,fontSize:24,fontWeight:700,marginTop:4}}>{r.v}</p></div>
+              ))}
+            </div>
+            <div style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:16,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.04)"}}>
+              <div style={{padding:"12px 16px",borderBottom:`1px solid ${C.outlineVariant}`,background:C.surfaceContainerLow}}><h4 style={{color:C.primary,fontWeight:700,fontSize:14}}>Recent Transactions</h4></div>
+              {[["Harjit Sandhu","Gold","₹14,999","Today"],["Manpreet Gill","Platinum","₹29,999","Yesterday"],["Arjun Brar","Gold","₹14,999","2d ago"]].map(([n,p,a,d])=>(
+                <div key={n} style={{display:"flex",alignItems:"center",gap:10,padding:"12px 16px",borderBottom:`1px solid ${C.outlineVariant}`}}>
+                  <div style={{flex:1}}><p style={{color:C.onSurface,fontSize:13,fontWeight:600}}>{n}</p><p style={{color:C.outline,fontSize:11}}>{p} · {d}</p></div>
+                  <span style={{background:C.successBg,color:C.success,borderRadius:999,padding:"3px 9px",fontSize:12,fontWeight:700}}>{a}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {tab==="settings"&&(
+          <div style={{maxWidth:540,display:"flex",flexDirection:"column",gap:9}}>
+            <h3 style={{fontFamily:"'Playfair Display',serif",color:C.primary,fontSize:mob?18:22,fontWeight:700}}>System Settings</h3>
+            {[{l:"Email Notifications",d:"Alerts for new registrations",on:true},{l:"Auto-approve Aadhar Verified",d:"Approve Aadhar-verified profiles",on:false},{l:"Maintenance Mode",d:"Disable new registrations",on:false},{l:"2FA for Admins",d:"Require two-factor login",on:true},{l:"Moderation Queue",d:"Review profiles before going live",on:true}].map((s)=>(
+              <div key={s.l} style={{background:"#fff",border:`1px solid ${C.outlineVariant}`,borderRadius:13,padding:"13px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",boxShadow:"0 1px 4px rgba(0,0,0,0.04)"}}>
+                <div style={{flex:1,paddingRight:12}}><p style={{color:C.onSurface,fontSize:13,fontWeight:600}}>{s.l}</p><p style={{color:C.onSurfaceVariant,fontSize:11,marginTop:2}}>{s.d}</p></div>
+                <div style={{width:44,height:24,borderRadius:999,background:s.on?C.gold:C.outlineVariant,position:"relative",cursor:"pointer",flexShrink:0}}>
+                  <div style={{width:18,height:18,borderRadius:"50%",background:"#fff",position:"absolute",top:3,left:s.on?23:3,transition:"left 0.2s",boxShadow:"0 1px 4px rgba(0,0,0,0.2)"}}/>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+// ── CSS + ROOT ────────────────────────────────────────────────────────
+const CSS=`
+@keyframes slideUp{from{transform:translateX(-50%) translateY(20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+input::placeholder{color:#b0a09e}
+html{-webkit-text-size-adjust:100%}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#dac1bf;border-radius:3px}
+button{border:none;background:none;padding:0;margin:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
+`;
+
+function App(){
+  const[screen,setScreen]=useState("landing");
+  const[selProfile,setSelProfile]=useState(null);
+  const[selChat,setSelChat]=useState(null);
+  const[liked,setLiked]=useState([]);
+  const[toastMsg,setToastMsg]=useState(null);
+  const history=useRef(["landing"]);
+
+  useEffect(()=>{
+    const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
+    // Viewport meta for mobile
+    let mv=document.querySelector('meta[name="viewport"]');
+    if(!mv){mv=document.createElement("meta");mv.name="viewport";document.head.appendChild(mv);}
+    mv.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
+    const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Manrope:wght@400;500;600;700;800&display=swap";document.head.appendChild(f);
+    const i=document.createElement("link");i.rel="stylesheet";i.href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200";document.head.appendChild(i);
+  },[]);
+
+  const toast=useCallback((msg)=>setToastMsg(msg),[]);
+  const navigate=useCallback((to,data)=>{
+    if(to==="back"){history.current.pop();const prev=history.current[history.current.length-1]||"landing";setScreen(prev);window.scrollTo(0,0);return;}
+    if(to==="profile-detail"&&data)setSelProfile(data);
+    if(to==="chat-detail"&&data)setSelChat(data);
+    if(to==="chat-detail"&&!data)setSelChat(CHATS[0]);
+    history.current.push(to);setScreen(to);window.scrollTo(0,0);
+  },[]);
+
+  const p={onNavigate:navigate,liked,setLiked,toast};
+  return(
+    <div style={{fontFamily:"'Manrope',sans-serif",overflowX:"hidden"}}>
+      {toastMsg&&<Toast msg={toastMsg} onClose={()=>setToastMsg(null)}/>}
+      {screen==="landing"        &&<LandingScreen       {...p}/>}
+      {screen==="gateway"        &&<GatewayScreen       {...p}/>}
+      {screen==="verification"   &&<VerificationScreen  {...p}/>}
+      {screen==="swipe"          &&<SwipeScreen         {...p}/>}
+      {screen==="dashboard"      &&<DashboardScreen     {...p}/>}
+      {screen==="search"         &&<SearchScreen        {...p}/>}
+      {screen==="profile-detail" &&<ProfileDetailScreen {...p} profile={selProfile}/>}
+      {screen==="chat-list"      &&<ChatListScreen      {...p}/>}
+      {screen==="chat-detail"    &&<ChatDetailScreen    {...p} chat={selChat}/>}
+      {screen==="membership"     &&<MembershipScreen    {...p}/>}
+      {screen==="profile"        &&<MyProfileScreen     {...p}/>}
+      {screen==="notifications"  &&<NotificationsScreen {...p}/>}
+      {screen==="admin"          &&<AdminScreen         {...p}/>}
+    </div>
+  );
+}
+
+    // ── Mount React app ─────────────────────────────────────────────
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+
+    // Hide loading screen once React has painted
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const el = document.getElementById('loading');
+        if (el) {
+          el.classList.add('hidden');
+          setTimeout(() => el.remove(), 400);
+        }
+      }, 600);
+    });
+  </script>
+
+</body>
+</html>
